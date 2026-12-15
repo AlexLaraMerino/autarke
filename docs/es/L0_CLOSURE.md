@@ -3,6 +3,10 @@
 
 [English](../../L0_CLOSURE.md) · 15 de diciembre de 2026
 
+G0.3 actualiza el estado de Git y sustituye los casos HKDF y HMAC externos. [Cierre G0](G0_CLOSURE.md)
+
+G0.2 actualiza el estado de publicación y de Git descrito abajo. El buzón público de seguridad está establecido y el árbol inicial está registrado con la identidad de privacidad de GitHub. [Cierre G0.2](G0_2_CLOSURE.md)
+
 **Autarké Project** es el nombre público. El propietario confirmó `Copyright (c) 2026 Alex Lara` para las aportaciones originales cuyos derechos le correspondan. La confirmación se incorporó al aviso MIT y a los metadatos SPDX de material propio. Se conservaron los términos y créditos de terceros, incluido el aviso BIP39 integrado en la herramienta de recuperación sin conexión. [Licencias](LICENSING.md) · [Componentes](../licensing/COMPONENTS.md) · [Dependencias](../licensing/DEPENDENCIES.md) · [Avisos de terceros](THIRD_PARTY_NOTICES.md)
 
 **Identidad visual.** El propietario confirmó que el centauro original se generó en ChatGPT a partir de sus instrucciones y sucesivas iteraciones de diseño. El registro de procedencia identifica el JPEG maestro conservado y las adaptaciones existentes de W2. El inventario incluye los dos logos horizontales, el favicon y el pixel art de 48 columnas utilizados por W2. Se conservaron sus bytes y todos los archivos de la web. Las condiciones europeas atribuyen los derechos sobre el resultado entre el usuario y OpenAI en la medida permitida por la ley. Los derechos de autor pueden proteger las aportaciones humanas originales que reúnan los requisitos legales. No se reivindican registro de marca ni exclusividad y no se verificaron la cuenta ni la versión contractual exactas en la fecha de generación. [Política de marca y procedencia](TRADEMARKS.md)

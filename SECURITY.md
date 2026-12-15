@@ -36,6 +36,8 @@ A compromised authorized device can fabricate ordinary operations and observe cr
 
 Report vulnerabilities privately to the official Autarké Project security contact at [alejandro.lara@almadomum.com](mailto:alejandro.lara@almadomum.com). Keep vulnerability details out of GitHub Issues. Describe the affected version, impact and reproduction steps using fictional data. Keep real seeds, keys and other secrets out of the report. The project makes no response-time or bounty commitment.
 
+The Git author and committer use a GitHub `noreply` identity for privacy. Use the security mailbox above for vulnerability reports.
+
 ## Release gate
 
 Require reviewed protocol bytes, matching independent vectors, negative tests, dependency/license review, offline recovery rehearsal, key lifecycle tests and bilingual risk notices. Independent security review is a separate requirement before presenting the product as suitable for real credentials. Passing tests is not an audit. See [Threat model](THREAT_MODEL.md) and [Risks](RISKS.md).

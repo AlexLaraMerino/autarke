@@ -3,6 +3,10 @@
 
 [Español](docs/es/L0_CLOSURE.md) · 15 December 2026
 
+G0.3 updates Git status and replaces the external HKDF and HMAC cases. [G0 closure](G0_CLOSURE.md)
+
+G0.2 supersedes the publication and Git status below. The public security mailbox is established, and the original source tree is recorded under the GitHub privacy identity. [G0.2 closure](G0_2_CLOSURE.md)
+
 **Autarké Project** is the public project name. The owner confirmed `Copyright (c) 2026 Alex Lara` for original contributions whose rights belong to Alex Lara. The MIT notice and first-party SPDX metadata reflect this confirmation. Third-party terms and credits remain intact, including the BIP39 notice embedded in the offline recovery tool. [Licensing](LICENSING.md) · [Components](docs/licensing/COMPONENTS.md) · [Dependencies](docs/licensing/DEPENDENCIES.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 **Visual identity.** The owner confirmed that the original centaur was generated in ChatGPT from their instructions and successive design iterations. The provenance record identifies the preserved master JPEG and the existing W2 adaptations. The source allowlist carries the two horizontal logos, favicon and 48-column pixel art used by W2. Their bytes and all website files were left untouched. The European terms allocate Output rights between the user and OpenAI to the extent permitted by law. Copyright may protect qualifying original human contributions. Trademark registration and exclusivity are unclaimed, and the exact account and terms version at generation were unverified. [Brand policy and provenance](TRADEMARKS.md)

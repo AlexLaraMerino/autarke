@@ -255,3 +255,20 @@ Inventario base de 194 rutas, ampliado en L0.1, de fuente, documentos, recursos 
 | `docs/licensing/WEB_HANDOFF.md` | CC-BY-SA-4.0 | candidato |
 
 L0.2 · `Copyright (c) 2026 Alex Lara` se aplica a las aportaciones originales cuyos derechos le correspondan. Los créditos y derechos de terceros se conservan. / The notice applies to original contributions whose rights belong to Alex Lara. Third-party credits and rights are preserved. [Inventario exacto / Exact allowlist](PUBLICATION_FILES.txt)
+
+## G0.2 · Material de prueba y documentación / Test material and documentation
+
+Los archivos mixtos `core/src/lib.rs`, `core/src/sovereign.rs`, `tests/test_reference.py` y `tests/test_sovereign.py` incluyen datos de conformidad de terceros con los términos indicados en los [avisos EN](../../THIRD_PARTY_NOTICES.md) y [ES](../es/THIRD_PARTY_NOTICES.md). La revisión conserva la cobertura. G0.3 sustituye los casos HKDF y HMAC por un vector propio MIT. / These mixed files include third-party conformance data under the terms recorded in the notices. The review preserves coverage. G0.3 replaces the HKDF and HMAC cases with an original MIT fixture.
+
+| Ruta / Path | SPDX |
+| --- | --- |
+| `G0_2_CLOSURE.md` | CC-BY-SA-4.0 |
+| `docs/es/G0_2_CLOSURE.md` | CC-BY-SA-4.0 |
+
+## G0.3 · Cierre / Closure
+
+| Ruta / Path | SPDX |
+| --- | --- |
+| `tests/vectors/hkdf-hmac-autarke.json` | MIT |
+| `G0_CLOSURE.md` | CC-BY-SA-4.0 |
+| `docs/es/G0_CLOSURE.md` | CC-BY-SA-4.0 |

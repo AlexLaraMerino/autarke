@@ -1,0 +1,15 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Alex Lara -->
+# Autarké G0 · Local GitHub publication readiness
+
+[Español](docs/es/G0_CLOSURE.md) · 15 December 2026
+
+**Git.** The SHA-256 repository uses `main`, the official [origin](https://github.com/AlexLaraMerino/autarke.git), and Alejandro Lara's configured GitHub `noreply` identity for author and committer. The revised root is `47e22369e80b39ee35890a6311fd84a873e9d6ca6ad82c2784f54d170daa216c`. It retains the original commit message and contains 183 files. The documentation commit, `Complete third-party notices and publication readiness`, records the [final 187-path inventory](docs/licensing/PUBLICATION_FILES.txt). The publishable history is the two commits on `main`. Superseded objects remain local and unreachable from publication refs.
+
+**Notices.** Two original HKDF-SHA-256 cases and two original HMAC-SHA-256 cases replaced the pending RFC examples in all publishable revisions. OpenSSL 3.6.4 and Apple CryptoKit agreed on the frozen PRKs, OKMs and tags. Rust and Python read the same MIT fixture. Ed25519 retains the original corpus credit, BIP39 retains the wordlist notice and Trezor MIT notice, and HPKE retains the two original cases. Production cryptography and approved formats were left intact. [Third-party notices](THIRD_PARTY_NOTICES.md) · [Component inventory](docs/licensing/COMPONENTS.md)
+
+**Regression.** A source-only export passed 8 default Rust tests, 17 Sovereign unit tests, the offline runner with 10 Python/Rust tests and native Swift filesystem/FFI scenarios, 40 Python tests, 4,875 Rust/Python cases per implementation and the JavaScript suite. Frozen Autarké v1 and M5 digests match. The existing `sovereign::interpolation` doctest reproduced E0433 with `sovereign` and passed when adding `gf256/thread-rng` for diagnosis. The production feature configuration remains unchanged. W2 passed install, build and test with 57 pages, 2,184 local references, 56 reciprocal language links and 20 contrast pairs.
+
+**Privacy.** The reachable commits and exact source inventory were checked for credentials, personal paths, the old personal email and the superseded RFC cases. The public vulnerability mailbox remains [alejandro.lara@almadomum.com](mailto:alejandro.lara@almadomum.com). Send reports privately and keep sensitive details outside GitHub Issues. [Secret review](docs/licensing/SECRET_REVIEW.md) · [Security policy](SECURITY.md)
+
+**Publication decisions.** The two pending vector permissions are resolved by replacement. The publication gate continues to require independent review and express authorization to publish. W2 still needs acceptance and a public build before official web publication. The verified local Vercel settings are `Other`, root `website`, install `npm ci`, build `npm run build`, output `dist` and production branch `main`. The current build emits `noindex, nofollow`. The macOS channel remains a decision for distributing binaries. No push, publication, deployment or DNS change was made. M6 remains paused. [Web handoff](docs/licensing/WEB_HANDOFF.md)

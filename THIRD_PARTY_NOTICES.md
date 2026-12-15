@@ -92,3 +92,45 @@ The [dependency inventory](docs/licensing/DEPENDENCIES.md) records the verified 
 ## L0.2 · Original HPKE fixtures
 
 The CFRG extract described above remains a local historical fixture and is no longer used by either test suite or included in the publication inventory. Its upstream attribution remains recorded. The [replacement JSON](tests/vectors/hpke-autarke-base-x25519-chacha.json) and its [generator](tests/build_hpke_vectors.py) are original MIT-licensed Autarké Project material, Copyright (c) 2026 Alex Lara. They use the Base mode suite (0, 32, 1, 3) defined in RFC 9180. The generator derives the recipient and ephemeral IKM by hashing the literal ASCII fixture labels with SHA-256. It uses only invented info, AAD and plaintext, including a separate empty-input case. The JSON records both IKMs, the public keys, encapsulation and the inputs and ciphertext for sequence zero. PyHPKE 0.6.4 reproduces the ciphertext and opens it. Rust hpke 0.13.0 independently checks both public keys and opens the same ciphertext. No CFRG vector values are reused. [RFC 9180](https://www.rfc-editor.org/rfc/rfc9180.html)
+
+## G0.2–G0.3 · Third-party conformance vectors
+
+The embedded values are test data. The Rust and Python files implement the tests locally. The RFC notices govern the materials they cover. This data review leaves third-party material under its source terms. [IETF IPMC FAQ](https://www.ietf-ipm.org/faq/) · [TLP archive](https://trustee.ietf.org/documents/trust-legal-provisions/)
+
+| Case and use in Autarké | Source, terms and decision |
+| --- | --- |
+| Ed25519, empty message, in [`core/src/sovereign.rs`](core/src/sovereign.rs) and [`tests/test_sovereign.py`](tests/test_sovereign.py) | Test names identify RFC 8032 §7.1 TEST 1, January 2017, Simon Josefsson and Ilari Liusvaara. The seed and signature match the first record of the July 2011 corpus credited to Bernstein, Duif, Lange, Schwabe and Yang. The original site lists `sign.input` among the four files of its Python implementation and describes its software as public domain. Credit that direct source for the two values and the RFC for the case identifier. Retention with this credit is proposed. The corpus statement leaves RFC text under its own terms. [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032.html#section-7.1) · [Original software and statement](https://ed25519.cr.yp.to/software.html) · [Corpus](https://ed25519.cr.yp.to/python/sign.input) |
+| BIP39, 256-bit entropy and mnemonics, in [`core/src/lib.rs`](core/src/lib.rs) and [`tests/test_reference.py`](tests/test_reference.py) | English entries 9 and 12 in Trezor python-mnemonic revision `b57a5ad77a981e743f4167ab2f7927a55c1e82a8`, 27 August 2024. Both entropy and mnemonic pairs match. The revision includes Pavol Rusnak's MIT license. Retain with the original notice reproduced below. The BIP39 wordlist notice remains separate. [vectors.json](https://github.com/trezor/python-mnemonic/blob/b57a5ad77a981e743f4167ab2f7927a55c1e82a8/vectors.json) · [LICENSE](https://github.com/trezor/python-mnemonic/blob/b57a5ad77a981e743f4167ab2f7927a55c1e82a8/LICENSE) |
+| HPKE, RFC 9180 | Keep both original L0.2 cases and cross-language tests. The historical external excerpt stays outside the allowlist. |
+
+### Original Trezor python-mnemonic MIT notice
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2013-2016 Pavol Rusnak
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## G0.3 · Original HKDF-SHA-256 and HMAC-SHA-256 cases
+
+[`hkdf-hmac-autarke.json`](tests/vectors/hkdf-hmac-autarke.json) contains four original Autarké Project cases under MIT, Copyright (c) 2026 Alex Lara. Inputs are public fictional ASCII labels encoded as hex. HKDF checks PRK and 42- and 64-byte OKMs, with nonempty and empty context respectively. HMAC checks a nonempty message with a short key and an empty message with a key longer than the SHA-256 block. Tests read the frozen expectations from the fixture.
+
+PRKs and tags were frozen using `openssl mac` and OKMs using `openssl kdf` (OpenSSL 3.6.4). Apple CryptoKit reproduced all four cases with `HMAC<SHA256>` and `HKDF<SHA256>`. Rust and Python compare their results with the same JSON. The RFCs are technical specifications. The previous IETF cases were replaced throughout the history intended for publication. [RFC 5869](https://www.rfc-editor.org/rfc/rfc5869.html) · [RFC 4231](https://www.rfc-editor.org/rfc/rfc4231.html)

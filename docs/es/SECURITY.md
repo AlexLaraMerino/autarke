@@ -36,6 +36,8 @@ Un dispositivo autorizado comprometido puede falsificar operaciones ordinarias y
 
 Comunica las vulnerabilidades de forma privada al contacto oficial de seguridad de Autarké Project en [alejandro.lara@almadomum.com](mailto:alejandro.lara@almadomum.com). Mantén los detalles de las vulnerabilidades fuera de GitHub Issues. Describe la versión afectada, el impacto y los pasos de reproducción con datos ficticios. Mantén fuera del informe las frases semilla reales, las claves y otros secretos. El proyecto no se compromete a un plazo de respuesta ni ofrece recompensas.
 
+El autor y el registrador de Git usan una identidad `noreply` de GitHub para proteger su privacidad. Usa el buzón de seguridad indicado arriba para comunicar vulnerabilidades.
+
 ## Condiciones de publicación
 
 Exigir bytes del protocolo revisados, vectores independientes coincidentes, pruebas negativas, revisión de dependencias y licencias, ensayo offline de recuperación, pruebas del ciclo de claves y avisos bilingües. La revisión de seguridad independiente es un requisito separado antes de presentar el producto como apto para credenciales reales. Superar pruebas no equivale a auditoría. Véanse [Modelo de amenazas](THREAT_MODEL.md) y [Riesgos](RISKS.md).
