@@ -1,0 +1,6 @@
+(version 1)
+(allow default)
+(deny network*)
+; Browsers need local Unix-domain sockets for process/profile coordination.
+; All IP traffic, including loopback, remains denied.
+(allow network* (local unix-socket) (remote unix-socket))

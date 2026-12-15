@@ -1,0 +1,31 @@
+[package]
+name = "autarke-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[features]
+default = ["experimental-traces"]
+experimental-traces = []
+sovereign = ["runtime", "dep:hpke", "dep:ed25519-dalek", "dep:gf256", "dep:rand_chacha", "dep:rand", "serde_json/raw_value"]
+runtime = ["dep:aes-gcm", "dep:getrandom", "dep:zeroize", "serde/derive"]
+
+[dependencies]
+bip39 = "=2.2.0"
+hkdf = "=0.12.4"
+hmac = "=0.12.1"
+sha2 = "=0.10.9"
+serde = "1.0"
+serde_json = "1.0"
+unicode-general-category = "1.1"
+aes-gcm = { version = "=0.10.3", optional = true }
+getrandom = { version = "=0.2.17", optional = true }
+zeroize = { version = "1.8", optional = true }
+hpke = { version = "=0.13.0", default-features = false, features = ["alloc", "x25519"], optional = true }
+ed25519-dalek = { version = "=2.2.0", optional = true }
+gf256 = { version = "=0.3.1", default-features = false, features = ["shamir", "small-tables"], optional = true }
+rand_chacha = { version = "=0.9.0", optional = true }
+rand = { version = "=0.8.5", optional = true }

@@ -1,0 +1,18 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+# Política de marca e identidad visual de Autarké
+
+[English](../../TRADEMARKS.md) · [Licencias](LICENSING.md)
+
+Puedes mencionar Autarké con precisión, publicar tutoriales y reseñas, indicar interoperabilidad (por ejemplo, «compatible con Autarké»), desarrollar implementaciones independientes de formatos compatibles y distribuir derivados con nombre e identidad visual propios. Puedes compartir copias oficiales íntegras conforme a sus condiciones aplicables, indicando con precisión su versión y procedencia. Conserva la licencia, la atribución y, cuando corresponda, el acceso al Código Fuente Correspondiente. La política respeta las excepciones legales y los demás usos referenciales lícitos.
+
+Usa identidad propia para los derivados y productos de terceros. Reserva el centauro como identificador de versiones oficiales o de usos expresamente autorizados. En tutoriales y reseñas, muestra capturas auténticas o el emblema con fines identificativos cuando exista permiso o lo permita la ley. Señala con claridad las compilaciones, traducciones e integraciones de terceros. Evita nombres, iconos, envases, dominios y fichas que puedan confundirse con una versión oficial o aparentar respaldo, patrocinio o autorización. Cuando atribuyas el trabajo, identifica el proyecto oficial sin insinuar su aprobación.
+
+Las licencias abiertas cubren los materiales indicados en [Licencias](LICENSING.md). El nombre y el centauro se rigen por esta política independiente en la medida en que existan derechos aplicables. La política respeta los derechos concedidos por las licencias y no reivindica inscripción registral ni derechos exclusivos sobre cualquier representación de un centauro.
+
+## Procedencia del centauro
+
+El propietario confirma que el centauro original se generó en ChatGPT a partir de sus instrucciones y sucesivas iteraciones de diseño. Se conserva localmente el JPEG de referencia en `website/brand/original/centaur.jpeg` (SHA-256 `57df214f20f40eb312ceb3b529429b246a9d4cba13855006e1df30f93753bccc`). W2 documenta la extracción de silueta por luminancia, variantes transparentes y monocromas, composiciones horizontales y verticales con Georgia, favicon y pixel art. Su compilación usa las dos composiciones horizontales, el favicon y la variante de 48 columnas. L0.2 usó esos archivos existentes byte a byte y no modificó `website/`.
+
+Las condiciones europeas de consumo atribuyen los derechos sobre el resultado entre OpenAI y el usuario en la medida permitida por la ley y ceden el interés que OpenAI pueda tener. El usuario debe tener derechos sobre los materiales de entrada. Otros usuarios pueden recibir resultados similares y la cesión excluye resultados de terceros. La referencia facilitada es el contrato europeo de consumo. No se verificaron la cuenta exacta ni la versión contractual vigente al generar la imagen. La protección por derechos de autor en España depende de la aportación creativa humana original. Hay que evaluar individualmente si la imagen o cada adaptación reúne ese requisito. El proyecto no reivindica inscripción registral ni garantiza exclusividad y no concede licencias adicionales sobre los gráficos. Pueden existir derechos anteriores de terceros.
+
+Fuentes · [Condiciones comerciales de OpenAI, §4](https://openai.com/policies/services-agreement/) · [Condiciones europeas de consumo de OpenAI](https://openai.com/es-ES/policies/eu-terms-of-use/) · [Ley de Propiedad Intelectual, arts. 5, 10 y 11](https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930) · [Ley de Marcas](https://www.boe.es/buscar/act.php?id=BOE-A-2001-23093)

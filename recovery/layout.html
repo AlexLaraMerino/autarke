@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autarké Recovery</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<main>
+  <header><span class="brand">AUTARKÉ <span class="badge">RECOVERY</span></span><label class="language"><span data-i18n="language">Idioma</span><select id="language" aria-label="Idioma / Language"><option value="es">Español</option><option value="en">English</option></select></label></header>
+  <div class="intro"><p class="eyebrow" data-i18n="local">ARCHIVO LOCAL · SIN CONEXIÓN</p><h1 data-i18n="title">Recupera tu contraseña.</h1><p class="lede" data-i18n="intro">Tu semilla y los parámetros exactos. Sin cuenta ni servicio externo.</p></div>
+  <aside class="notice"><strong data-i18n="experimental">Experimental. Solo semillas públicas ficticias.</strong><p data-i18n="risk">Una copia manipulada o un dispositivo comprometido puede robar tu semilla y tus contraseñas. Verifica la procedencia del archivo. Todavía no hay auditoría independiente.</p></aside>
+  <noscript><p>Hace falta JavaScript y Web Crypto. / JavaScript and Web Crypto are required.</p></noscript>
+  <form id="recovery-form" autocomplete="off" novalidate>
+    <section class="panel"><h2 data-i18n="identity">01 / Semilla</h2>
+      <label for="mnemonic" data-i18n="seedLabel">24 palabras BIP39 en inglés</label>
+      <textarea id="mnemonic" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="seed-help" required></textarea>
+      <p class="hint" id="seed-help" data-i18n="seedHelp">La semilla es visible al introducirla. Se vacía el campo al recuperar. Sin passphrase adicional.</p>
+    </section>
+    <section class="panel"><h2 data-i18n="parameters">02 / Parámetros exactos</h2>
+      <label for="domain" data-i18n="domain">Dominio de derivación</label>
+      <textarea id="domain" class="single-line" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="domain-help" required></textarea>
+      <p id="domain-help" class="hint" data-i18n="domainHelp">Dominio ASCII o Punycode explícito. Se conservan subdominios y puertos.</p>
+      <label for="www" data-i18n="wwwLabel">Tratamiento de www.</label>
+      <select id="www"><option value="keep" data-i18n="wwwKeep">Conservar www. (predeterminado)</option><option value="strip" data-i18n="wwwStrip">Eliminar un prefijo www.</option></select>
+      <div class="preview"><span data-i18n="preview">Se utilizará exactamente</span><output id="canonical" for="domain www" aria-live="polite">—</output></div>
+      <label for="username" data-i18n="username">Usuario exacto</label>
+      <textarea id="username" class="single-line" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="username-help"></textarea>
+      <p id="username-help" class="hint" data-i18n="usernameHelp">Puede estar vacío. Se conservan mayúsculas, espacios y Unicode. Máximo 1.024 bytes UTF-8.</p>
+      <div class="columns"><div><label for="revision" data-i18n="revision">Revisión</label><textarea id="revision" class="single-line" rows="1" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="revision-help">1</textarea></div><div><label for="profile" data-i18n="profile">Perfil criptográfico</label><select id="profile"><option value="standard-v1" data-i18n="standard">Estándar · 24 caracteres</option><option value="extended-v1" data-i18n="extended">Ampliado · 32 caracteres</option><option value="compatible-v1" data-i18n="compatible">Compatible · 16 alfanuméricos</option><option value="pin-v1" data-i18n="pin">PIN · 6 cifras</option></select></div></div>
+      <p id="revision-help" class="hint" data-i18n="revisionHelp">De 1 a 4.294.967.295. Cambiar aquí la revisión no cambia la contraseña del servicio.</p>
+      <p id="parameter-warning" class="hint" aria-live="polite"></p>
+    </section>
+    <div class="actions"><button id="recover" type="submit" data-i18n="recover" disabled>Recuperar contraseña</button><button id="clear" class="secondary" type="button" data-i18n="clear">Limpiar campos sensibles</button></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section class="panel result" id="result-panel" hidden><h2 data-i18n="resultTitle">03 / Contraseña recuperada</h2>
+      <label for="result" class="sr-only" data-i18n="resultLabel">Contraseña recuperada</label><input id="result" type="password" readonly autocomplete="off" spellcheck="false" translate="no">
+      <div class="actions"><button id="show" type="button" class="secondary" data-i18n="show" aria-pressed="false">Mostrar</button><button id="copy" type="button" class="secondary" data-i18n="copy">Copiar</button><button id="clear-clipboard" type="button" class="quiet" data-i18n="eraseClipboard">Vaciar portapapeles</button></div>
+      <p class="hint" data-i18n="clipboardRisk">Vaciar el portapapeles sobrescribe su contenido actual, pero no elimina copias de gestores o historiales. Limpiar campos no limpia el portapapeles.</p>
+    </section>
+  </form>
+  <footer><p class="protocol">autarke/v1 <span>·</span> domain-v1</p><p data-i18n="retention">Sin almacenamiento de datos. Limpieza al ocultar o salir de la página y tras 2 minutos sin actividad. El navegador y el sistema pueden conservar copias de memoria.</p><p class="official">autarkeproject.org</p></footer>
+</main>
+<script>{{SCRIPT}}</script>
+</body>
+</html>
