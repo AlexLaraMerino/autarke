@@ -1,6 +1,6 @@
 # Autarké Web · W3
 
-Web estática bilingüe en revisión para `autarkeproject.org`. Conserva la identidad visual aprobada de W0 y la estructura de W2.
+Web estática bilingüe experimental de `autarkeproject.org`. Conserva la identidad visual aprobada de W0 y la estructura de W2.
 
 ## Compilación y vista local
 
@@ -13,7 +13,7 @@ npm test
 npm run preview
 ```
 
-Abre `http://127.0.0.1:4173/` o `dist/index.html`. La vista previa necesita Python 3 y escucha en loopback. La compilación de revisión conserva `noindex, nofollow`, directivas de rastreo que no limitan el acceso.
+Abre `http://127.0.0.1:4173/` o `dist/index.html`. La vista previa necesita Python 3 y escucha en loopback. La compilación local y las vistas de revisión conservan `noindex, nofollow`, directivas de rastreo que no limitan el acceso. Solo `VERCEL_ENV=production` habilita `index, follow`, canonical y hreflang absolutos del dominio oficial, `robots.txt` y `sitemap.xml`. Para ensayar ese modo localmente, usa `VERCEL_ENV=production npm run build` y `VERCEL_ENV=production npm test`; vuelve después a compilar en modo revisión.
 
 ## Biblioteca y entregas
 
@@ -24,9 +24,9 @@ Abre `http://127.0.0.1:4173/` o `dist/index.html`. La vista previa necesita Pyth
 - [W2](W2.md) conserva el registro histórico. [W2.1](W2.1.md) y el [cierre en inglés](W2.1.en.md) describen la biblioteca educativa. [W3](W3.md) y [W3 English](W3.en.md) documentan la revisión de Knowledge y Virgil.
 - [Licencias](../LICENSING.md) · [Marca](../TRADEMARKS.md) · [Avisos](../THIRD_PARTY_NOTICES.md) · [Contacto privado de seguridad](../SECURITY.md).
 
-## Configuración futura
+## Configuración de alojamiento
 
-Raíz `website/`, preset Other, instalación `npm ci`, compilación `npm run build` y salida `dist/`. Un alojamiento HTTP puede registrar IP, hora y URL. La revisión local de W3 mantiene la configuración sin despliegue. Para ensamblar los kits el generador lee las herramientas originales de recuperación desde la raíz del proyecto. En una futura configuración, la compilación debe tener acceso a archivos del repositorio fuera de website/.
+Raíz `website/`, preset Other, instalación `npm ci`, compilación `npm run build` y salida `dist/`. Un alojamiento HTTP puede registrar IP, hora y URL. La revisión de W3 se realizó sin despliegue. Para ensamblar los kits el generador lee las herramientas originales de recuperación desde la raíz del proyecto. En Vercel, la compilación debe tener acceso a archivos del repositorio fuera de `website/` y las variables de sistema deben estar habilitadas; el modo de producción es el único indexable.
 
 ## W4 · Protocolo
 

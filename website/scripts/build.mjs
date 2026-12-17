@@ -7,6 +7,11 @@ import MarkdownIt from 'markdown-it';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = resolve(root, 'dist');
+// Only the production environment is indexable; local and preview builds fail closed.
+const indexable = process.env.VERCEL_ENV === 'production';
+const robots = indexable ? 'index, follow' : 'noindex, nofollow';
+const publicUrl = (file) => 'https://autarkeproject.org/' + (file === 'index.html' ? '' : file);
+const htmlPages = new Set();
 const languages = { es: 'Español', en: 'English' };
 const mainSections = ['manifesto', 'sovereignty', 'applications', 'knowledge', 'protocol', 'donations'];
 const markdown = new MarkdownIt({ html: false });
@@ -54,18 +59,20 @@ function render(locale, current, from, title, lead, main, guide) {
     ['recovery', undefined, t.sections.recovery[1]],
   ].map(([key, sub, label]) => `<a href="${link(from, page(locale, key, sub))}">${label}</a>`).join('');
   const altUrl = link(from, page(other, current, guide));
+  const alternate = indexable ? publicUrl(page(other, current, guide)) : altUrl;
+  const seo = indexable ? `\n  <link rel="canonical" href="${publicUrl(from)}">\n  <link rel="alternate" hreflang="${locale}" href="${publicUrl(from)}">${current === 'home' ? `\n  <link rel="alternate" hreflang="x-default" href="${publicUrl('index.html')}">` : ''}` : '';
   return `<!doctype html>
 <html lang="${locale}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="${robots}">
   <meta name="description" content="${escape(lead)}">
   <meta name="color-scheme" content="light dark">
   <title>${escape(title)}${title === 'Autarké' ? '' : ' · Autarké'}</title>
   <link rel="icon" href="${link(from, 'assets/favicon.png')}">
   <link rel="stylesheet" href="${link(from, 'assets/site.css')}">
-  <link rel="alternate" hreflang="${other}" href="${altUrl}">
+  <link rel="alternate" hreflang="${other}" href="${alternate}">${seo}
 </head>
 <body>
   <a class="skip" href="#main">${t.skip}</a>
@@ -176,6 +183,7 @@ function renderMarkdown(body, locale, markdownLink) {
 }
 
 async function emit(path, value) {
+  if (path.endsWith('.html')) htmlPages.add(path);
   const name = join(dist, path);
   await mkdir(dirname(name), { recursive: true });
   await writeFile(name, value);
@@ -435,13 +443,14 @@ async function buildProtocol(locale) {
     `<article class="wrap article"><h1>${title}</h1><p><a href="${link(overview, pageFor('index'))}">${message}</a></p></article>`, 'overview'));
 }
 
-if (process.argv.length > 2) throw new Error('Only the local, noindex review build is supported.');
+if (process.argv.length > 2) throw new Error('Unexpected build arguments; VERCEL_ENV selects the build mode.');
 await rm(dist, { recursive: true, force: true });
 await emit('assets/site.css', await readFile(join(root, 'src/site.css')));
 for (const name of ['favicon.png', 'logo-horizontal-dark.png', 'logo-horizontal-light.png', 'pixel-48.png']) {
   await emit(`assets/${name}`, await readFile(join(root, 'brand/proposals', name)));
 }
-await emit('index.html', `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Autarké</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="assets/site.css"><main class="wrap article"><h1>Autarké</h1><ul class="resource-list"><li><a href="es/index.html">Español</a></li><li><a href="en/index.html" lang="en">English</a></li></ul></main></html>\n`);
+const rootSeo = indexable ? `<link rel="canonical" href="${publicUrl('index.html')}"><link rel="alternate" hreflang="es" href="${publicUrl('es/index.html')}"><link rel="alternate" hreflang="en" href="${publicUrl('en/index.html')}"><link rel="alternate" hreflang="x-default" href="${publicUrl('index.html')}">` : '';
+await emit('index.html', `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="${robots}">${rootSeo}<title>Autarké</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="assets/site.css"><main class="wrap article"><h1>Autarké</h1><ul class="resource-list"><li><a href="es/index.html">Español</a></li><li><a href="en/index.html" lang="en">English</a></li></ul></main></html>\n`);
 
 for (const locale of Object.keys(languages)) {
   const t = content[locale];
@@ -480,4 +489,9 @@ for (const locale of Object.keys(languages)) {
 }
 
 await emit('llms.txt', '# Autarké Knowledge\n\n- [Español](es/llms.txt)\n- [English](en/llms.txt)\n');
-console.log('Built bilingual static pages and Knowledge packages in dist/.');
+if (indexable) {
+  const urls = [...htmlPages].sort().map(file => `  <url><loc>${escape(publicUrl(file))}</loc></url>`).join('\n');
+  await emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  await emit('robots.txt', 'User-agent: *\nAllow: /\nSitemap: https://autarkeproject.org/sitemap.xml\n');
+}
+console.log(`Built bilingual static pages and Knowledge packages in dist/ (${robots}).`);

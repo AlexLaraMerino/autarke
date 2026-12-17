@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { content } from '../src/content.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const indexable = process.env.VERCEL_ENV === 'production';
+const robots = indexable ? 'index, follow' : 'noindex, nofollow';
+const publicUrl = path => 'https://autarkeproject.org/' + (path === resolve(dist, 'index.html') ? '' : relative(dist, path).split(sep).join('/'));
+const fromPublicUrl = href => {
+  const url = new URL(href);
+  assert.equal(url.origin, 'https://autarkeproject.org');
+  assert.equal(url.search + url.hash, '');
+  return resolve(dist, url.pathname === '/' ? 'index.html' : url.pathname.slice(1));
+};
 const files = await readdir(dist, { recursive: true, withFileTypes: true });
 const htmlFiles = files.filter((entry) => entry.isFile() && entry.name.endsWith('.html'));
 const pages = new Map();
@@ -23,7 +32,15 @@ let alternates = 0;
 let references = 0;
 for (const [path, html] of pages) {
   assert.equal((html.match(/<h1>/g) ?? []).length, 1, path);
-  assert.match(html, /name="robots" content="noindex, nofollow"/);
+  assert.equal((html.match(/<meta name="robots"[^>]*>/g) ?? []).length, 1, path);
+  assert.ok(html.includes(`<meta name="robots" content="${robots}">`), path);
+  const canonical = [...html.matchAll(/rel="canonical" href="([^"]+)"/g)];
+  if (indexable) {
+    assert.equal(canonical.length, 1, path);
+    assert.equal(canonical[0][1], publicUrl(path), path);
+  } else {
+    assert.equal(canonical.length, 0, path);
+  }
   assert.doesNotMatch(html, /<(script|form|iframe|object|embed)\b/i);
   const addressPattern = /\b(?:bc1|sp1)[a-z0-9]{20,}\b/g;
   const isDonationPage = ['es/donaciones/index.html', 'en/donations/index.html'].some(route => path === resolve(dist, route));
@@ -35,6 +52,10 @@ for (const [path, html] of pages) {
   assert.ok(html.includes('<main'), path);
   for (const [, tag, attribute, href] of html.matchAll(/<(\w+)\b[^<>]*?\b(srcset|src|href)="([^"]+)"/g)) {
     if (tag === 'a' && attribute === 'href' && href === 'mailto:alejandro.lara@almadomum.com') continue;
+    if (indexable && tag === 'link' && attribute === 'href' && href.startsWith('https://autarkeproject.org/')) {
+      assert.ok(pages.has(fromPublicUrl(href)), href);
+      continue;
+    }
     if (href.startsWith('https://') && tag === 'a' && attribute === 'href') {
       assert.match(path, /\/(?:(?:soberania-digital|digital-sovereignty|knowledge|protocolo|protocol)\/[^/]+|virgil)\/index\.html$/);
       continue;
@@ -46,21 +67,48 @@ for (const [path, html] of pages) {
     if (fragment) assert.ok(pages.get(target)?.includes(`id="${fragment}"`), href);
     references++;
   }
-  const alt = html.match(/rel="alternate" hreflang="(en|es)" href="([^"]+)"/);
-  if (!alt) {
-    assert.equal(path, resolve(dist, 'index.html'));
+  const language = html.match(/<html lang="(es|en)"/)?.[1];
+  assert.ok(language, path);
+  const translations = [...html.matchAll(/rel="alternate" hreflang="(en|es|x-default)" href="([^"]+)"/g)];
+  if (path === resolve(dist, 'index.html')) {
+    if (indexable) {
+      assert.deepEqual(Object.fromEntries(translations.map(([, lang, url]) => [lang, url])), {
+        es: publicUrl(resolve(dist, 'es/index.html')),
+        en: publicUrl(resolve(dist, 'en/index.html')),
+        'x-default': publicUrl(path)
+      });
+    } else assert.equal(translations.length, 0);
     continue;
   }
-  const other = resolve(dirname(path), alt[2]);
+  const alt = translations.find(([, lang]) => lang === (language === 'es' ? 'en' : 'es'));
+  assert.ok(alt, path);
+  const other = indexable ? fromPublicUrl(alt[2]) : resolve(dirname(path), alt[2]);
   const translated = pages.get(other);
   assert.ok(translated.includes(`<html lang="${alt[1]}">`), path);
-  const back = translated.match(/rel="alternate" hreflang="(en|es)" href="([^"]+)"/);
-  assert.equal(resolve(dirname(other), back[2]), path);
+  const back = [...translated.matchAll(/rel="alternate" hreflang="(en|es)" href="([^"]+)"/g)].find(([, lang]) => lang === language);
+  assert.ok(back, other);
+  assert.equal(indexable ? fromPublicUrl(back[2]) : resolve(dirname(other), back[2]), path);
+  if (indexable) {
+    assert.equal(translations.find(([, lang]) => lang === language)?.[2], publicUrl(path), path);
+    const isHome = ['es/index.html', 'en/index.html'].some(file => path === resolve(dist, file));
+    assert.equal(translations.length, isHome ? 3 : 2, path);
+    if (isHome) assert.equal(translations.find(([, lang]) => lang === 'x-default')?.[2], publicUrl(resolve(dist, 'index.html')));
+  } else assert.equal(translations.length, 1, path);
   assert.match(html, /class="skip" href="#main"/);
   assert.match(html, /id="main" tabindex="-1"/);
   alternates++;
 }
 assert.equal(alternates, pages.size - 1);
+if (indexable) {
+  const sitemap = await readFile(resolve(dist, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+  assert.deepEqual(urls.sort(), [...pages.keys()].map(publicUrl).sort());
+  assert.equal(await readFile(resolve(dist, 'robots.txt'), 'utf8'),
+    'User-agent: *\nAllow: /\nSitemap: https://autarkeproject.org/sitemap.xml\n');
+} else {
+  for (const name of ['sitemap.xml', 'robots.txt']) await assert.rejects(stat(resolve(dist, name)), { code: 'ENOENT' });
+}
 const css = await readFile(resolve(dist, 'assets/site.css'), 'utf8');
 assert.doesNotMatch(css, /@import|url\(/);
 for (const rule of ['prefers-color-scheme: dark', 'max-width: 43rem', 'prefers-reduced-motion: reduce', ':focus-visible']) {
