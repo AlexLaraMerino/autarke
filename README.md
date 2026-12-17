@@ -1,10 +1,10 @@
 # Autarké
 
-**Current M4 status — 2026-12-13:** experimental acceptance passed on the recorded Mac with fictional data only. See [real/simulated evidence](M4_ACCEPTANCE.md). No production use, publication or M5 authorization.
+**Current status.** M0–M5 are experimental. M5 passed the recorded acceptance on 15 December 2026 within its documented scope. M6 is paused and M7 has not started. Use fictional data only. Autarké has had no independent audit and use with real credentials is not authorized.
+
+Autarké holds no secrets and provides no central recovery. Losing the required materials can make recovery impossible. Virgil 1.1.0 is experimental guidance for reading the documentation. Model answers can be incorrect. Check procedures against Knowledge and the specifications. [Security policy](SECURITY.md) · [Risks](RISKS.md) · [M5 acceptance](M5_ACCEPTANCE.md)
 
 [Español](docs/es/README.md) · [Index](README.md)
-
-Status: M4 experimentally accepted · Updated: 2026-12-13
 
 **Your seed. Your passwords. Your freedom.**  
 **Free. Private. Independent.**
@@ -62,7 +62,7 @@ The owner identifies `autarkeproject.org` as the official domain, acquired 10 De
 
 The signed SwiftUI/Rust application passed real experimental acceptance on 2026-12-13. [Build/run](MACOS_BUILD.md), [vault format](VAULT_FORMAT.md), [actual/simulated evidence](M4_ACCEPTANCE.md) and [report](MILESTONE_REPORT.md) define the scope. Password/Touch ID access, cancellation, app restart, restoration/missing-key repair, credential management, screen/sleep/idle lock and deletion were tested with fictional data. Recovery outputs remain unchanged.
 
-The app remains experimental and unreleased. It is left locked with an empty public-fictional test identity, Spanish language and 300s/30s defaults. Do not use real credentials. No commit, publication, notarization, distribution or M5 work occurred. The official domain remains autarkeproject.org, acquired 2026-12-10. The approved centaur source asset is still absent; only the name/system fonts are used.
+The signed application remained experimental after M4 acceptance. The recorded test used an empty fictional identity. See the M5 section below for the next acceptance scope and [brand provenance](TRADEMARKS.md) for the visual identity.
 
 ## Experimental M5
 

@@ -134,3 +134,15 @@ SOFTWARE.
 [`hkdf-hmac-autarke.json`](tests/vectors/hkdf-hmac-autarke.json) contains four original Autarké Project cases under MIT, Copyright (c) 2026 Alex Lara. Inputs are public fictional ASCII labels encoded as hex. HKDF checks PRK and 42- and 64-byte OKMs, with nonempty and empty context respectively. HMAC checks a nonempty message with a short key and an empty message with a key longer than the SHA-256 block. Tests read the frozen expectations from the fixture.
 
 PRKs and tags were frozen using `openssl mac` and OKMs using `openssl kdf` (OpenSSL 3.6.4). Apple CryptoKit reproduced all four cases with `HMAC<SHA256>` and `HKDF<SHA256>`. Rust and Python compare their results with the same JSON. The RFCs are technical specifications. The previous IETF cases were replaced throughout the history intended for publication. [RFC 5869](https://www.rfc-editor.org/rfc/rfc5869.html) · [RFC 4231](https://www.rfc-editor.org/rfc/rfc4231.html)
+
+## W2.1 · Digital sovereignty library
+
+The library includes original CC BY-SA 4.0 text and links to technical sources under their respective terms. The linked publications are not included in the offline edition. Their [source inventory](website/sovereignty/en/sources.md) records the references. Markdown-it 15.1.0 remains a build-time dependency pinned by the existing lockfile with HTML input disabled. W2.1 adds no dependencies. The existing brand policy applies to the centaur assets.
+
+## W3 · Knowledge Kit
+
+Each kit includes the original standalone recovery bundle, independent CLI/Python sources and public test fixtures. Keep the included MIT notice and this original third-party notice with the recovery tools and BIP39 wordlist. The kit lists Python requirements and ships no interpreter or third-party dependency binaries. The original Knowledge and Virgil material uses CC BY-SA 4.0. The static Web generator still uses pinned Markdown-it at build time only.
+
+## W4 · Protocol Kit
+
+The preservation kit carries the locked Cargo manifest, Python requirements, recovery sources, original fixtures and the attributed English BIP39 wordlist. It redistributes neither dependency binaries nor toolchains. Documentation, MIT code and GPL-3.0-only application sources retain their respective licenses. The previous external HPKE fixture and superseded HKDF/HMAC cases remain excluded.

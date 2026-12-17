@@ -49,7 +49,7 @@ a:hover { text-decoration-thickness: .14em; }
 .locale, summary { display: inline-flex; min-height: 2.75rem; align-items: center; padding-inline: .85rem; border: 1px solid var(--line); border-radius: .3rem; text-decoration: none; font-size: .9rem; }
 .mobile-nav { display: none; position: relative; }
 summary { cursor: pointer; }
-.mobile-nav nav { position: absolute; z-index: 2; right: 0; width: max-content; min-width: 13rem; padding: .45rem; display: grid; background: var(--surface); border: 1px solid var(--line); }
+.mobile-nav nav { margin-top: .4rem; padding: .45rem; display: grid; background: var(--surface); border: 1px solid var(--line); }
 .mobile-nav a { padding: .55rem; }
 .notice { background: var(--notice); border-bottom: 1px solid var(--line); color: var(--amber); font-size: .86rem; font-weight: 650; }
 .notice .wrap { padding-block: .62rem; }
@@ -81,12 +81,13 @@ h2 { font-size: clamp(1.75rem, 4vw, 2.7rem); letter-spacing: -.045em; line-heigh
 .cards p, .progress p { color: var(--muted); }
 .progress { padding-block: 2.75rem; }
 .progress h2 { margin: 0 0 .45rem; }
-.article { width: min(100% - 3rem, 52rem); padding-block: clamp(2.5rem, 7vw, 6rem); min-height: 50vh; }
+.article { width: min(100% - 3rem, 52rem); padding-block: clamp(1.8rem, 5vw, 4rem) clamp(2.5rem, 7vw, 6rem); min-height: 50vh; }
 .article h1 { font-size: clamp(2.65rem, 7vw, 5.2rem); }
 .article h2 { font-size: clamp(1.45rem, 4vw, 2.1rem); margin: 1.8rem 0 .45rem; }
 .article p { max-width: 70ch; }
 .article ul { padding-left: 1.35rem; }
 .article li { margin-block: .35rem; }
+.table-scroll { overflow: auto; }
 .article table { border-collapse: collapse; width: 100%; }
 .article th, .article td { border: 1px solid var(--line); padding: .5rem; text-align: start; overflow-wrap: anywhere; }
 .article pre { overflow: auto; padding: 1rem; background: var(--surface); }
@@ -100,11 +101,13 @@ footer { border-top: 1px solid var(--line); padding-block: 2.5rem; }
 @media (max-width: 64rem) {
   .desktop-nav { display: none; }
   .mobile-nav { display: block; }
+  .header-inner:has(.mobile-nav[open]), .header-actions:has(.mobile-nav[open]) { align-items: flex-start; flex-wrap: wrap; }
   .hero { gap: 1.75rem; }
 }
 @media (max-width: 43rem) {
   .wrap { width: calc(100% - 2rem); }
-  .header-inner { min-height: 4rem; }
+  .header-inner { min-height: 4rem; flex-wrap: wrap; }
+  .header-actions { flex-wrap: wrap; }
   .hero, .cards, .footer-inner { grid-template-columns: 1fr; }
   .hero { padding-block: 2.35rem; }
   .hero h1 { font-size: clamp(2.9rem, 10vw, 4.3rem); }
@@ -113,3 +116,8 @@ footer { border-top: 1px solid var(--line); padding-block: 2.5rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+.chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.5rem; border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; }
+.article code { overflow-wrap: anywhere; }
+
+.donation-qr { display: block; width: min(216px, 100%); height: auto; image-rendering: pixelated; }

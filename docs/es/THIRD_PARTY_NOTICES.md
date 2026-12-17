@@ -134,3 +134,15 @@ SOFTWARE.
 [`hkdf-hmac-autarke.json`](../../tests/vectors/hkdf-hmac-autarke.json) contiene cuatro casos propios de Autarké Project bajo MIT, Copyright (c) 2026 Alex Lara. Las entradas son etiquetas ASCII públicas y ficticias codificadas en hexadecimal. HKDF verifica PRK y OKM de 42 y 64 bytes, con contexto no vacío y vacío, respectivamente. HMAC verifica un mensaje no vacío con una clave corta y un mensaje vacío con una clave superior al bloque SHA-256. Los resultados no se calculan durante las pruebas para formar sus expectativas.
 
 Se congelaron el PRK y los tags calculados con `openssl mac` y los OKM calculados con `openssl kdf` (OpenSSL 3.6.4). Apple CryptoKit reprodujo los cuatro casos con `HMAC<SHA256>` y `HKDF<SHA256>`. Rust y Python comparan sus resultados con el mismo JSON. Los RFC se citan como especificaciones técnicas. Los casos publicados anteriormente por el IETF fueron sustituidos en todo el historial destinado a publicación. [RFC 5869](https://www.rfc-editor.org/rfc/rfc5869.html) · [RFC 4231](https://www.rfc-editor.org/rfc/rfc4231.html)
+
+## W2.1 · Biblioteca de soberanía digital
+
+La biblioteca contiene texto original CC BY-SA 4.0 y enlaces a fuentes técnicas sujetas a sus respectivos términos. La edición sin conexión no incorpora las publicaciones enlazadas. Las referencias constan en el [inventario de fuentes](../../website/sovereignty/es/sources.md). Markdown-it 15.1.0 sigue siendo una dependencia de compilación fijada en el lockfile existente, con el HTML de entrada desactivado. W2.1 no añade dependencias. Se mantiene la política de marca para los recursos del centauro.
+
+## W3 · Knowledge Kit
+
+Cada kit incluye la herramienta de recuperación autónoma original, fuentes independientes CLI/Python y vectores públicos. Conserva el aviso MIT y los avisos originales de terceros junto a las herramientas y al diccionario BIP39. El kit enumera requisitos Python y no incorpora intérprete ni binarios de dependencias ajenas. Knowledge y Virgil originales emplean CC BY-SA 4.0. El generador estático mantiene Markdown-it fijado y limitado a compilación.
+
+## W4 · Protocol Kit
+
+El kit de preservación incorpora el manifiesto Cargo con su lockfile, requisitos Python, fuentes de recuperación, vectores propios y el diccionario inglés BIP39 con atribución. No redistribuye binarios de dependencias ni compiladores. Se conservan las licencias de documentación, código MIT y fuentes de app GPL-3.0-only. El vector HPKE externo anterior y los casos HKDF/HMAC sustituidos permanecen fuera.

@@ -1,41 +1,17 @@
 # Fundamentos de la soberanía digital
 
-W2 · v1.0 · 2026-12-15
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Alex Lara -->
 
-## Objetivo {#objective}
+**Revisión** 2026-12-15 · **Versión** 1.1 · CC BY-SA 4.0
 
-Evalúa si puedes usar, trasladar y recuperar tu información cuando cambian tus herramientas.
+Empieza por reconocer qué controlas y termina con un plan de migración que puedas ensayar.
 
-## Conceptos fundamentales {#concepts}
+## Capítulos {#chapters}
 
-El control efectivo incluye acceso, exportación en formatos legibles, copia independiente y restauración probada. Un proveedor puede gestionar el servicio mientras conservas capacidad de salida. La propiedad jurídica depende del contexto.
-
-## Explicación sencilla {#explanation}
-
-La libertad de elegir herramientas trae responsabilidades de mantenimiento y recuperación. Privacidad es limitar la exposición de información personal. Seguridad protege confidencialidad, integridad y disponibilidad. Anonimato significa que una identidad no se vincula razonablemente a una acción en un contexto dado.
-
-## Aplicación técnica {#technical}
-
-1. Identifica datos, credenciales y dependencias de exportación.
-2. Exporta una muestra y ábrela con otra herramienta.
-3. Prueba la restauración sin usar la cuenta original. Guarda los pasos y una copia independiente.
-
-## Ejemplo ficticio {#example}
-
-Lina exporta su agenda y comprueba que otra aplicación abre los contactos y conserva sus campos. También comprueba qué sucede con los adjuntos.
-
-## Riesgos {#risks}
-
-Una cuenta cerrada, un formato opaco o una clave perdida pueden impedir el acceso. Una exportación puede exponer datos al quedar fuera de los controles del proveedor.
-
-## Errores habituales {#mistakes}
-
-Confundir sincronización con respaldo, y confiar en la palabra «exportar» sin verificar el archivo.
-
-## Preguntas frecuentes {#faq}
-
-**¿Puedo usar servicios externos?** Sí. Define qué delegas y verifica qué puedes recuperar por tu cuenta.
-
-## Referencias {#references}
-
-- [NIST Privacy Framework](https://www.nist.gov/privacy-framework/privacy-framework)
+- [I.1 · Qué significa ser digitalmente soberano](a01-control.md) · Introductorio
+- [I.2 · La propiedad en el mundo digital](a02-ownership.md) · Introductorio
+- [I.3 · Identidad digital](a03-identity.md) · Introductorio
+- [I.4 · Software libre y código abierto](a04-open-source.md) · Intermedio
+- [I.5 · Formatos abiertos y reproducibilidad](a05-formats.md) · Intermedio
+- [I.6 · Construir una estrategia personal](a06-strategy.md) · Intermedio

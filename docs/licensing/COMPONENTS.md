@@ -272,3 +272,22 @@ Los archivos mixtos `core/src/lib.rs`, `core/src/sovereign.rs`, `tests/test_refe
 | `tests/vectors/hkdf-hmac-autarke.json` | MIT |
 | `G0_CLOSURE.md` | CC-BY-SA-4.0 |
 | `docs/es/G0_CLOSURE.md` | CC-BY-SA-4.0 |
+
+## W2.1 · Biblioteca educativa / Educational library
+
+| Rutas / Paths | Condiciones / Terms |
+| --- | --- |
+| `website/sovereignty/{es,en}/*.md` | CC-BY-SA-4.0, Copyright (c) 2026 Alex Lara para contenido original / for original content |
+| `website/sovereignty/LICENSE.txt` | Texto jurídico íntegro de CC BY-SA 4.0 para incluir en ambas descargas / Complete CC BY-SA 4.0 legal text for both downloads |
+| `website/W2.1.md`, `website/W2.1.en.md` | CC-BY-SA-4.0 |
+| Generador y pruebas web modificados / Updated web builder and tests | MIT según las anotaciones existentes / under existing annotations |
+
+Las fuentes citadas se enlazan para consulta y conservan sus propios términos. El JPEG maestro, las variantes pixel art de 32 y 64 columnas y las capturas quedan fuera del inventario de publicación. La variante de 48 columnas ya forma parte del sitio. / Cited sources remain under their own terms. The master JPEG, 32- and 64-column pixel variants and screenshots remain outside the publication inventory. The 48-column version is already used by the site.
+
+## W3 · Autarké Knowledge & Virgil
+
+Los documentos `website/knowledge/{es,en}/*.md`, la evaluación ficticia y los cierres W3 son material documental original CC-BY-SA-4.0. El generador y las comprobaciones permanecen MIT. El kit incluye las herramientas de recuperación MIT y su diccionario BIP39 con los avisos originales; las dependencias Python se identifican por sus requisitos y no se redistribuyen. La biblioteca de soberanía W2.1 conserva su propia descarga. / Original Knowledge, prompt, evaluation and closure documents use CC-BY-SA-4.0. The build and checks remain MIT. Kits include MIT recovery sources with the BIP39 wordlist and original notices. Python dependencies are listed and stay unbundled. The W2.1 sovereignty library retains its separate edition.
+
+## W4 · Autarké Protocol Kit
+
+`website/protocol/{es,en}/*.md` y los cierres W4 son CC-BY-SA-4.0. El ensamblado web sigue siendo MIT. El kit conserva los límites de licencia por componente y versiones originales de contratos y código. Los documentos preliminares específicos de M6 no se incluyen en el kit; su presencia previa en el inventario no cambia. / Protocol pages and W4 reports are CC-BY-SA-4.0; the web builder remains MIT. The kit preserves component licenses and source contracts/code. Dedicated preliminary M6 files stay outside the kit; their existing inventory status is unchanged.

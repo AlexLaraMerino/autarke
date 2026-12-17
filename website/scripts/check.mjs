@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { content } from '../src/content.mjs';
@@ -24,11 +25,18 @@ for (const [path, html] of pages) {
   assert.equal((html.match(/<h1>/g) ?? []).length, 1, path);
   assert.match(html, /name="robots" content="noindex, nofollow"/);
   assert.doesNotMatch(html, /<(script|form|iframe|object|embed)\b/i);
-  assert.doesNotMatch(html, /(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|\bbc1[a-z0-9]{20,}|-----BEGIN [^-]+PRIVATE KEY-----|\/Users\/)/);
+  const addressPattern = /\b(?:bc1|sp1)[a-z0-9]{20,}\b/g;
+  const isDonationPage = ['es/donaciones/index.html', 'en/donations/index.html'].some(route => path === resolve(dist, route));
+  const signedAddresses = isDonationPage
+    ? (await readFile(new URL('../donations/donations.txt', import.meta.url), 'utf8')).match(addressPattern)
+    : [];
+  assert.deepEqual(html.match(addressPattern) ?? [], signedAddresses, path);
+  assert.doesNotMatch(html.replaceAll('alejandro.lara@almadomum.com', '').replaceAll('user@example.com', ''), /(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|-----BEGIN [^-]+PRIVATE KEY-----|\/Users\/)/);
   assert.ok(html.includes('<main'), path);
   for (const [, tag, attribute, href] of html.matchAll(/<(\w+)\b[^<>]*?\b(srcset|src|href)="([^"]+)"/g)) {
+    if (tag === 'a' && attribute === 'href' && href === 'mailto:alejandro.lara@almadomum.com') continue;
     if (href.startsWith('https://') && tag === 'a' && attribute === 'href') {
-      assert.match(path, /\/(soberania-digital|digital-sovereignty)\/[^/]+\/index\.html$/);
+      assert.match(path, /\/(?:(?:soberania-digital|digital-sovereignty|knowledge|protocolo|protocol)\/[^/]+|virgil)\/index\.html$/);
       continue;
     }
     assert.doesNotMatch(href, /^(?:[\w+.-]+:|\/)/, href);
@@ -52,7 +60,7 @@ for (const [path, html] of pages) {
   assert.match(html, /id="main" tabindex="-1"/);
   alternates++;
 }
-assert.equal(alternates, 56);
+assert.equal(alternates, pages.size - 1);
 const css = await readFile(resolve(dist, 'assets/site.css'), 'utf8');
 assert.doesNotMatch(css, /@import|url\(/);
 for (const rule of ['prefers-color-scheme: dark', 'max-width: 43rem', 'prefers-reduced-motion: reduce', ':focus-visible']) {
@@ -74,10 +82,118 @@ for (const [, block] of colorSchemes) {
     assert.ok(contrast >= 4.5, `${fg}/${bg} ${contrast.toFixed(2)}`);
   }
 }
+const knowledgeSources = {};
 for (const locale of ['es', 'en']) {
+  const docs = resolve(dist, locale, 'docs');
   const knowledge = await readFile(resolve(dist, locale, 'llms-full.txt'), 'utf8');
-  assert.equal(knowledge, await readFile(resolve(dist, locale, 'docs/AUTARKE_LLM_FULL.md'), 'utf8'));
+  assert.equal(knowledge, await readFile(resolve(docs, 'AUTARKE_LLM_FULL.md'), 'utf8'));
+  const readyName = `VIRGIL_READY_TO_USE_${locale.toUpperCase()}.md`;
+  const ready = await readFile(resolve(docs, readyName), 'utf8');
+  const candidate = await readFile(new URL(`../virgil/${locale}/VIRGIL_PROMPT_CANDIDATE.md`, import.meta.url), 'utf8');
+  assert.ok(ready.endsWith(knowledge), readyName);
+  const releaseName = 'VIRGIL_PROMPT_1.1.0.md';
+  const release = await readFile(resolve(docs, releaseName), 'utf8');
+  const body = '**You are a guide, not a custodian.**';
+  assert.ok(candidate.includes(body) && release.includes(body));
+  assert.equal(release.slice(release.indexOf(body)), candidate.slice(candidate.indexOf(body)));
+  assert.match(release, /^# Virgil · 1\.1\.0 experimental/);
+  assert.ok(ready.includes(release.trim()), readyName);
+  assert.equal(await readFile(resolve(docs, releaseName + '.sha256'), 'utf8'),
+    `${createHash('sha256').update(release).digest('hex')}  ${releaseName}\n`);
+  assert.match(candidate, /1\.1\.0-rc\.1/);
+  assert.match(candidate, /You are a guide, not a custodian\./);
+  assert.equal(candidate, await readFile(resolve(docs, 'VIRGIL_PROMPT_CANDIDATE.md'), 'utf8'));
+  assert.equal(await readFile(resolve(docs, readyName + '.sha256'), 'utf8'),
+    `${createHash('sha256').update(ready).digest('hex')}  ${readyName}\n`);
   const index = await readFile(resolve(dist, locale, 'llms.txt'), 'utf8');
   for (const [, href] of index.matchAll(/\]\(([^)]+)\)/g)) assert.ok((await stat(resolve(dist, locale, href))).isFile());
+  const source = fileURLToPath(new URL(`../knowledge/${locale}/`, import.meta.url));
+  knowledgeSources[locale] = new Map();
+  for (const name of (await readdir(source)).filter((entry) => entry.endsWith('.md')).sort()) {
+    const body = await readFile(resolve(source, name), 'utf8');
+    assert.match(body, /SPDX-License-Identifier: CC-BY-SA-4.0/);
+    assert.equal(body, await readFile(resolve(docs, name), 'utf8'));
+    assert.ok(knowledge.includes(`\`${name}\``));
+    const anchors = [...body.matchAll(/ \{#([a-z0-9-]+)\}$/gm)].map((match) => match[1]);
+    assert.equal(new Set(anchors).size, anchors.length, name);
+    knowledgeSources[locale].set(name, anchors);
+  }
+  assert.equal(knowledgeSources[locale].size, 14);
+  assert.equal(knowledgeSources[locale].get('RECOVERY_GUIDE.md').filter((id) => /^r\d+$/.test(id)).length, 17);
+  assert.equal(knowledgeSources[locale].get('INCIDENT_RESPONSE.md').filter((id) => /^i\d+$/.test(id)).length, 12);
+  const zip = await readFile(resolve(docs, 'AUTARKE_KNOWLEDGE_KIT.zip'));
+  const digest = await readFile(resolve(docs, 'AUTARKE_KNOWLEDGE_KIT.zip.sha256'), 'utf8');
+  assert.equal(digest, `${createHash('sha256').update(zip).digest('hex')}  AUTARKE_KNOWLEDGE_KIT.zip\n`);
 }
+assert.deepEqual(knowledgeSources.es, knowledgeSources.en);
+const evaluation = JSON.parse(await readFile(new URL('../knowledge/evaluation/cases.json', import.meta.url), 'utf8'));
+assert.equal(evaluation.cases.length, 140);
+assert.equal(new Set(evaluation.cases.map(({ id }) => id)).size, evaluation.cases.length);
+for (const item of evaluation.cases) {
+  assert.ok(item.query && item.expected && item.context?.profile);
+  for (const field of ['references', 'pass_criteria', 'critical_failure', 'do_not_request']) {
+    assert.ok(item[field].length > 0, `${item.id} ${field}`);
+  }
+  for (const reference of item.references) {
+    const [file, anchor] = reference.split('#');
+    assert.ok(knowledgeSources[item.locale].get(file)?.includes(anchor), `${item.id} ${reference}`);
+  }
+}
+const education = {};
+for (const [locale, slug] of [['es', 'soberania-digital'], ['en', 'digital-sovereignty']]) {
+  const sources = fileURLToPath(new URL(`../sovereignty/${locale}/`, import.meta.url));
+  const names = (await readdir(sources)).filter((name) => name.endsWith('.md')).sort();
+  const chapters = names.filter((name) => /^[a-e]\d{2}-/.test(name));
+  assert.equal(chapters.length, 35, locale);
+  education[locale] = new Map();
+  for (const name of names) {
+    const body = await readFile(resolve(sources, name), 'utf8');
+    assert.match(body, /SPDX-License-Identifier: CC-BY-SA-4.0/);
+    assert.equal(body, await readFile(resolve(dist, locale, 'education', name), 'utf8'));
+    const stem = name === 'index.md' ? '' : name.slice(0, -3);
+    const html = pages.get(resolve(dist, locale, slug, stem, 'index.html'));
+    assert.match(html, /name="description" content="[^"]+"/);
+    assert.match(html, new RegExp(`<html lang="${locale}">`));
+    const structure = [...body.matchAll(/ \{#([a-z-]+)\}$/gm)].map((match) => match[1]);
+    const links = [...body.matchAll(/\]\(([a-z0-9-]+\.md)\)/g)].map((match) => match[1]);
+    const refs = [...body.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]);
+    education[locale].set(name, { structure, links: name === 'glossary.md' ? links.sort() : links, refs });
+    if (chapters.includes(name)) {
+      for (const id of ['objectives', 'concepts', 'exercise', 'limits', 'faq', 'references', 'related']) {
+        assert.ok(structure.includes(id), `${name}#${id}`);
+      }
+      assert.match(html, /class="chapter-nav"/);
+      assert.ok(refs.length > 0);
+    }
+  }
+  const archive = 'AUTARKE_SOVEREIGNTY_LIBRARY.zip';
+  const zip = await readFile(resolve(dist, locale, 'education', archive));
+  const checksum = await readFile(resolve(dist, locale, 'education', archive + '.sha256'), 'utf8');
+  assert.equal(checksum, `${createHash('sha256').update(zip).digest('hex')}  ${archive}\n`);
+  assert.equal(await readFile(resolve(dist, locale, 'education/LICENSE.txt'), 'utf8'),
+    await readFile(new URL('../sovereignty/LICENSE.txt', import.meta.url), 'utf8'));
+}
+assert.deepEqual(education.es, education.en);
+const protocol = {};
+for (const locale of ['es', 'en']) {
+  const technical = resolve(dist, locale, 'technical');
+  const files = (await readdir(technical)).filter((name) => name.endsWith('.md')).sort();
+  assert.equal(files.length, 10);
+  protocol[locale] = new Map();
+  for (const file of files) {
+    const body = await readFile(resolve(technical, file), 'utf8');
+    assert.match(body, /SPDX-License-Identifier: CC-BY-SA-4.0/);
+    const anchors = [...body.matchAll(/ \{#([a-z0-9-]+)\}$/gm)].map((match) => match[1]);
+    assert.equal(new Set(anchors).size, anchors.length);
+    protocol[locale].set(file, anchors);
+  }
+  for (const id of ['p-01', 'p-02', 'p-03', 'p-04']) {
+    assert.ok(protocol[locale].get('specification.md').includes(id));
+  }
+  const archive = 'AUTARKE_PROTOCOL_KIT.zip';
+  const zip = await readFile(resolve(technical, archive));
+  const digest = await readFile(resolve(technical, archive + '.sha256'), 'utf8');
+  assert.equal(digest, `${createHash('sha256').update(zip).digest('hex')}  ${archive}\n`);
+}
+assert.deepEqual(protocol.es, protocol.en);
 console.log(`${pages.size} HTML pages, ${references} local references, ${alternates} reciprocal language links and 20 text contrast pairs passed.`);

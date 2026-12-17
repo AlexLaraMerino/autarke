@@ -1,39 +1,18 @@
 # Bitcoin y autocustodia
 
-W2 · v1.0 · 2026-12-15
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Alex Lara -->
 
-## Objetivo {#objective}
+**Revisión** 2026-12-15 · **Versión** 1.1 · CC BY-SA 4.0
 
-Entiende qué control proporciona una clave y qué debes conservar para recuperar una cartera.
+Estudia autorización y recuperación con un ejemplo de red pública. El área es tecnológica y educativa y no ofrece recomendaciones de inversión.
 
-## Conceptos fundamentales {#concepts}
+## Capítulos {#chapters}
 
-Una clave privada permite autorizar firmas. En custodia delegada el custodio controla las claves y el acceso depende de su servicio. La capacidad técnica de firmar no resuelve cuestiones de titularidad legal.
-
-## Explicación sencilla {#explanation}
-
-Una frase mnemónica compatible con BIP39 representa entropía con una suma de comprobación y permite derivar una semilla junto con una frase adicional opcional. Hay otros estándares. Una contraseña de aplicación y una frase adicional BIP39 cumplen funciones diferentes.
-
-## Aplicación técnica {#technical}
-
-Guarda el contexto de recuperación, incluido formato, red, esquema de claves y parámetros que requiera tu cartera. Una frase adicional distinta deriva otra semilla. Autarké toma de Bitcoin la idea de que el titular pueda recuperar el acceso de forma independiente. Usa semillas completamente independientes para cada sistema y nunca introduzcas una semilla Bitcoin en Autarké, ni al revés.
-
-## Ejemplo ficticio {#example}
-
-Nora ensaya la recuperación de una cartera de prueba sin valor y comprueba con la documentación de su herramienta que recupera las direcciones esperadas.
-
-## Riesgos {#risks}
-
-Copiar la frase en un servicio externo puede entregar a terceros la capacidad de firmar. Perder la frase adicional, parámetros o claves requeridas puede bloquear la recuperación.
-
-## Errores habituales {#mistakes}
-
-Usar ejemplos públicos como secretos, confundir el PIN del dispositivo con el respaldo o confiar en que cualquier cartera interpreta la frase del mismo modo.
-
-## Preguntas frecuentes {#faq}
-
-**¿Bastan las palabras?** Depende del estándar y de la cartera. Puede hacer falta contexto adicional, especialmente cuando participan varias claves.
-
-## Referencias {#references}
-
-- [BIP39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki)
+- [II.1 · Por qué Bitcoin es relevante](b01-bitcoin.md) · Introductorio
+- [II.2 · Claves públicas y privadas](b02-keys.md) · Intermedio
+- [II.3 · Frases semilla](b03-seeds.md) · Intermedio
+- [II.4 · Modelos de custodia](b04-custody.md) · Introductorio
+- [II.5 · Carteras y dispositivos físicos](b05-wallets.md) · Intermedio
+- [II.6 · Recuperación e independencia](b06-recovery.md) · Intermedio
+- [II.7 · Qué aprende Autarké de Bitcoin](b07-autarke.md) · Intermedio

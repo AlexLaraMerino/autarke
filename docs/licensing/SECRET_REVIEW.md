@@ -28,3 +28,19 @@ El objeto con la identidad anterior permanece local fuera de las referencias pub
 ## G0.3 · Historial definitivo / Final history
 
 Se verificaron los árboles de 183 y 187 rutas destinados a publicación. Ambos mantienen fuera de sus referencias el correo personal anterior y los valores de los casos HKDF y HMAC sustituidos. Los cuatro casos nuevos contienen datos públicos ficticios. El escaneo Gitleaks y la revisión de correos, credenciales y rutas personales se repitieron sobre ambos árboles exactos. / Reviewed both publication trees, with 183 and 187 paths. Neither reachable commit contains the former personal email or the replaced HKDF and HMAC test values. The four replacements use fictional public data. Gitleaks and targeted email, credential and personal-path checks covered both exact trees. [Cierre / Closure](../../G0_CLOSURE.md)
+
+## W3 · Knowledge y Virgil / Knowledge and Virgil
+
+Se revisaron las 284 rutas candidatas, la web generada y los contenidos de los ZIP por manifiesto y comparación de entradas. Gitleaks solo devolvió las 32 coincidencias genéricas ya explicadas por fixtures ficticios y prosa. También se buscaron rutas personales, claves, prefijos de credenciales y correos no autorizados. No se identificaron credenciales activas. Los kits incluyen vectores públicos ficticios y herramientas de recuperación verificadas. No se usaron materiales reales en la evaluación.
+
+Reviewed all 284 candidate paths, the generated site and kit contents against their manifests and source bytes. Gitleaks returned only the 32 known generic matches from fictional fixtures and prose. Targeted searches covered personal paths, keys, credential prefixes and unauthorized email. No live credentials were identified. Kits carry public fictional vectors and verified recovery tools. Evaluation used no real materials. [W3 EN](../../website/W3.en.md) · [W3 ES](../../website/W3.md)
+
+## W4 · Protocol Kit
+
+Se comprobaron las 307 rutas candidatas, la web y la correspondencia de los kits con el inventario exacto y los manifiestos. Se buscaron secretos, rutas personales, correos no autorizados y archivos privados. Se incluyen solo vectores ficticios y fuentes autorizadas. / Checked the 307 candidate paths, website and package-to-source correspondence against exact inventories and manifests. The scan covered secrets, personal paths, unauthorized emails and private files. Kits carry only fictional fixtures and approved sources. [W4 ES](../../website/W4.md) · [W4 EN](../../website/W4.en.md)
+
+## W4.1 · Inventario final / Final allowlist
+
+Se revisaron las 308 rutas exactas, la web compilada, las entradas extraídas de los kits y los dos commits alcanzables desde `main`. Gitleaks mantuvo las 32 coincidencias conocidas en fuentes y las 32 del historial. Las 126 coincidencias en las salidas y kits son copias de fixtures ficticios o de la prosa ya revisada. La búsqueda adicional de rutas personales, correos, credenciales y extensiones privadas no detectó incidencias inesperadas.
+
+Reviewed the 308 exact paths, built site, unpacked kits and both commits reachable from `main`. Gitleaks retained the 32 known source matches and the 32 known history matches. The 126 matches in build and kit output are copies of fictional fixtures or previously reviewed prose. Targeted checks for personal paths, email addresses, credentials and private file extensions found no unexpected matches. [W4.1](../../website/W4.1.md)

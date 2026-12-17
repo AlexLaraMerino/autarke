@@ -1,10 +1,10 @@
 # Autarké
 
-**Estado M4 — 2026-12-13:** aceptación experimental superada en el Mac registrado, solo datos ficticios. Véase [evidencia real/simulada](M4_ACCEPTANCE.md). Sin autorizar producción, publicación ni M5.
+**Estado actual.** M0–M5 son experimentales. M5 superó la aceptación del 15 de diciembre de 2026 dentro del alcance documentado. M6 está en pausa y M7 no se ha iniciado. Usa solo datos ficticios. Autarké carece de auditoría independiente y el uso con credenciales reales no está autorizado.
+
+Autarké no custodia secretos ni ofrece recuperación centralizada. Perder los materiales necesarios puede hacer imposible la recuperación. Virgil 1.1.0 es una guía documental experimental. Las respuestas del modelo pueden ser incorrectas. Contrasta los procedimientos con Knowledge y las especificaciones. [Política de seguridad](SECURITY.md) · [Riesgos](RISKS.md) · [Aceptación M5](M5_ACCEPTANCE.md)
 
 [English](../../README.md) · [Índice](README.md)
-
-Estado: M4 aceptado experimentalmente · Actualizado: 2026-12-13
 
 **Tu semilla. Tus contraseñas. Tu libertad.**  
 **Gratis. Privado. Independiente.**
@@ -62,7 +62,7 @@ El propietario identifica `autarkeproject.org` como dominio oficial, adquirido e
 
 La aplicación firmada SwiftUI/Rust superó aceptación experimental real el 2026-12-13. [Compilar/ejecutar](MACOS_BUILD.md), [formato](VAULT_FORMAT.md), [evidencia real/simulada](M4_ACCEPTANCE.md) e [informe](MILESTONE_REPORT.md) delimitan alcance. Probados contraseña/Touch ID, cancelación, reapertura, restauración/reparación, gestión, bloqueo de pantalla/suspensión/inactividad y eliminación con datos ficticios. Recuperación conserva salidas.
 
-Sigue experimental y sin publicar. Queda bloqueada con identidad pública ficticia vacía, español y tiempos 300s/30s. No usar credenciales reales. Sin commits, publicación, notarización, distribución ni M5. Dominio oficial autarkeproject.org, adquirido 2026-12-10. Falta recurso original del centauro; solo nombre/tipografías del sistema.
+La aplicación firmada siguió siendo experimental tras la aceptación M4. La prueba registrada usó una identidad ficticia vacía. Consulta la sección M5 para el alcance de la siguiente aceptación y la [procedencia de la marca](TRADEMARKS.md) para la identidad visual.
 
 ## M5 experimental
 

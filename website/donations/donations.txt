@@ -1,0 +1,33 @@
+AUTARKE PROJECT
+OFFICIAL BITCOIN DONATION ADDRESSES
+
+Version: 1.0.0
+Date: 2026-12-17
+Website: https://autarkeproject.org
+Network: Bitcoin Mainnet
+
+SILENT PAYMENTS (BIP-352)
+Preferred donation method:
+
+sp1qqtlzzrt0n92np7g0slcu6usaeus4xxz7qhr2urakuqn7202cnqsvqqh559kxyx9j4ykvvt8rmxsdjn48l9lhsqvsg4jlvlqcvr75lh2a3yttca6c
+
+BITCOIN ON-CHAIN
+Alternative donation method:
+
+bc1qd3mm4wjhvj40r5r0574wwxmjnunlf6meh6977c
+
+OFFICIAL OPENPGP IDENTITY
+
+Autarke Project
+alejandro.lara@almadomum.com
+
+Primary key fingerprint:
+3082240F06C561B762B27132396D8E902D51A23A
+
+Signing subkey fingerprint:
+30E9DEC6F2D4BBA0EFA22334CB0474A170BDBEB8
+
+Donations are entirely voluntary.
+Autarke is free, private and independent.
+
+Your seed. Your passwords. Your freedom.

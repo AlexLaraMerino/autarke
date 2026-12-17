@@ -74,3 +74,8 @@ DerivedData/
 !/website/brand/proposals/pixel-48.png
 /website/brand/**/*.jpeg
 /tests/vectors/hpke-rfc9180-base-x25519-chacha.json
+
+# Local vault and sovereign recovery artifacts
+vault.bin
+*.autarke
+*.autarkepart

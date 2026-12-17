@@ -32,3 +32,16 @@ La compilación desde el inventario de L0.2 verificó estos ajustes y las cuatro
 ## L0.2
 
 El inventario incorpora los cuatro PNG exactos ya seleccionados por W2, sin modificar imágenes, fuentes ni generador. El JPEG maestro y las demás propuestas se conservan localmente. La inclusión de los PNG en el inventario para una futura publicación de Autarké Project no concede una licencia general sobre la identidad. El generador sigue siendo de revisión y emite `noindex, nofollow`. / The allowlist carries the four exact PNGs already selected by W2, with no changes to images, website sources or the generator. The master JPEG and other proposals remain local. Inclusion of the PNGs for future Autarké Project publication grants no general license to the identity. The build remains a review build and emits `noindex, nofollow`. [Procedencia / Provenance](../../TRADEMARKS.md)
+
+## W4 · Configuración prevista / Planned build settings
+
+| Campo / Field | Valor / Value |
+| --- | --- |
+| Repository | `AlexLaraMerino/autarke` |
+| Framework Preset | `Other` |
+| Root Directory | `website` |
+| Include files outside the root directory in the Build Step | Enabled |
+| Install / Build / Output | `npm ci` / `npm run build` / `dist` |
+| Production Branch | `main` |
+
+La compilación lee contratos, código, licencias, inventario y vectores del mismo repositorio por encima de `website/`. En Vercel, mantener habilitada **Include files outside the root directory in the Build Step** en Root Directory. Se comprobó la opción en la documentación oficial el 16 de diciembre de 2026 y se reprodujo el build local. Sin crear proyecto ni despliegue. / The build reads contracts, code, licenses, inventory and vectors above `website/` in the same repository. Keep **Include files outside the root directory in the Build Step** enabled under Root Directory. Verified against current official build documentation on 16 December 2026 and tested locally. No project or deployment was created. [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build#root-directory)

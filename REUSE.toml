@@ -32,6 +32,7 @@ path = [
     "tests/test_vault.py",
     "tests/vectors/derivation-v1.json",
     "tests/vectors/hpke-autarke-base-x25519-chacha.json",
+    "tests/vectors/hkdf-hmac-autarke.json",
     "tests/vectors/sovereign-m5-v1.json",
     "tests/verify.py",
     "tools/build_recovery.py",
@@ -40,6 +41,7 @@ path = [
     "website/scripts/build.mjs",
     "website/scripts/check.mjs",
     "website/src/site.css",
+    "website/src/content.mjs",
 ]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Alex Lara"
@@ -153,6 +155,14 @@ path = [
     "docs/licensing/PUBLICATION.md",
     "docs/licensing/WEB_HANDOFF.md",
     "website/README.md",
+    "website/QA.1.1.md",
+    "website/QA.1.2.md",
+    "website/QA.2.md",
+    "website/knowledge/evaluation/cases.json",
+    "website/virgil/en/START.md",
+    "website/virgil/en/VIRGIL_PROMPT_CANDIDATE.md",
+    "website/virgil/es/START.md",
+    "website/virgil/es/VIRGIL_PROMPT_CANDIDATE.md",
     "website/W0-W1.md",
     "website/W2.md",
     "website/brand/BRAND_GUIDE.md",

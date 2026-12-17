@@ -145,3 +145,7 @@ No se halló manifiesto SwiftPM ni resolución de paquetes externa. El código l
 - **Centauro, capturas y tipografía / Centaur, screenshots and fonts.** Regla de marca independiente. CSS utiliza tipografías de sistema y el wordmark web usa Georgia en composiciones gráficas. No se hallaron archivos de fuente vendorizados en las rutas fuente de la web. Véase la política de marca para el origen confirmado del centauro y el alcance de la selección de W2. / No font binaries were found in the website source paths. See the brand policy for confirmed centaur provenance and the scope of the W2 selection. [Política / Policy](../../TRADEMARKS.md)
 
 Las condiciones abiertas descritas quedan en P-07. Esta revisión no equivale a autorización de redistribución ni a asesoramiento profesional. / The open items remain tracked under P-07. This review does not itself clear distribution.
+
+## W4 · Dependencias del kit / Kit dependencies
+
+Se incluyen `Cargo.toml`, `Cargo.lock` y requisitos Python fijados, sin cachés ni binarios de dependencias. Los compiladores, intérpretes y paquetes deben prepararse por separado. M3 y M5 conservan entornos Python distintos. No hay nuevas dependencias web. / Cargo manifest, lockfile and pinned Python requirements are included without caches or dependency binaries. Compilers, interpreters and dependencies require separate preparation. M3 and M5 retain separate Python environments. No web dependencies were added.

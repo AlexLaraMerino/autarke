@@ -1,34 +1,33 @@
-# Autarké web · W0/W1
+# Autarké Web · W3
 
-Primera versión local. Dominio previsto `autarkeproject.org`. Revisión con datos ficticios. El sitio usa HTML estático, CSS local, tipografías del sistema y cero JavaScript en cliente.
+Web estática bilingüe en revisión para `autarkeproject.org`. Conserva la identidad visual aprobada de W0 y la estructura de W2.
 
 ## Compilación y vista local
 
-Desde `website/`, usa Node.js 20 o posterior. El servidor de vista previa requiere Python 3.
+Desde `website/`, usa Node.js 20 o posterior. Markdown-it se instala con el lockfile y solo se usa al compilar. El HTML generado usa CSS local, tipografías del sistema y cero JavaScript de cliente.
 
 ```sh
+npm ci
 npm run build
 npm test
 npm run preview
 ```
 
-Abre `http://127.0.0.1:4173/`. También puedes abrir `dist/index.html` como archivo local. Para servir una copia archivada, conserva todos los archivos de `dist/` juntos. No hay paso de instalación npm ni conectividad obligatoria para compilar.
+Abre `http://127.0.0.1:4173/` o `dist/index.html`. La vista previa necesita Python 3 y escucha en loopback. La compilación de revisión conserva `noindex, nofollow`, directivas de rastreo que no limitan el acceso.
 
-Si se autoriza el alojamiento más adelante, el directorio raíz de la web es `website/`, el comando de compilación es `npm run build` y la salida estática es `dist/`. La compilación también funciona en GitHub u otro entorno con Node. Los enlaces relativos preservan navegación y recursos bajo un subdirectorio. La versión de revisión lleva `noindex, nofollow`, que limita el indexado por rastreadores que lo respeten y no controla el acceso.
+## Biblioteca y entregas
 
-## Privacidad del alojamiento
+- [Soberanía digital en español](sovereignty/es/index.md) · [Digital sovereignty in English](sovereignty/en/index.md).
+- `sovereignty/{es,en}/` aporta las mismas fuentes Markdown a las páginas y a las ediciones ZIP de `dist/{es,en}/education/`. Cada ZIP incluye índice, 35 capítulos, áreas, glosario, referencias y licencia, con su SHA-256 junto al archivo.
+- `knowledge/{es,en}/` contiene Knowledge 1.0.0 y el prompt Virgil. El generador produce HTML, consolidado, índices LLM y kits con manifiesto y SHA-256. La evaluación reproducible está en `knowledge/evaluation/`.
+- `brand/` conserva el JPEG original, las propuestas de 32, 48 y 64 columnas y la identidad aplicada. La web emplea la variante de 48 columnas.
+- [W2](W2.md) conserva el registro histórico. [W2.1](W2.1.md) y el [cierre en inglés](W2.1.en.md) describen la biblioteca educativa. [W3](W3.md) y [W3 English](W3.en.md) documentan la revisión de Knowledge y Virgil.
+- [Licencias](../LICENSING.md) · [Marca](../TRADEMARKS.md) · [Avisos](../THIRD_PARTY_NOTICES.md) · [Contacto privado de seguridad](../SECURITY.md).
 
-Un alojamiento HTTP externo puede conservar registros operativos con IP, hora, URL solicitada o datos del navegador. Antes de publicar, deben revisarse quién puede acceder a esos registros y sus plazos de conservación. Esa exposición pertenece al sitio alojado. El funcionamiento offline de la aplicación es un asunto propio del software y sus pruebas.
+## Configuración futura
 
-## Inventario
+Raíz `website/`, preset Other, instalación `npm ci`, compilación `npm run build` y salida `dist/`. Un alojamiento HTTP puede registrar IP, hora y URL. La revisión local de W3 mantiene la configuración sin despliegue. Para ensamblar los kits el generador lee las herramientas originales de recuperación desde la raíz del proyecto. En una futura configuración, la compilación debe tener acceso a archivos del repositorio fuera de website/.
 
-| Ruta | Contenido |
-| --- | --- |
-| `src/content.mjs` | Contenido de portada, manifiesto, soberanía digital, aplicaciones, protocolo, recuperación y donaciones EN/ES |
-| `src/site.css` | Diseño adaptable, contraste, temas del sistema y estilos de navegación |
-| `brand/` | Guía de marca bilingüe y favicon temporal |
-| `knowledge/{es,en}/` | Seis guías fuente versionadas y prompt Virgil por idioma |
-| `scripts/build.mjs` | Generador local HTML, Markdown, texto y ZIP |
-| `scripts/check.mjs` | Comprobaciones estáticas del resultado |
-| `dist/` | Vista estática, guías, índices LLM y kits EN/ES |
-| `W0-W1.md` | Informe, pruebas, hoja de ruta y decisiones de integración pendientes |
+## W4 · Protocolo
+
+Protocol Kit ofrece contratos, código y conformidad técnica de M0–M5, separado de Knowledge y de la biblioteca de soberanía. Los ZIP por idioma y sus SHA-256 se generan en `dist/{es,en}/technical/`. Consulta [W4](W4.md), [W4 English](W4.en.md) y [ajustes de Vercel](../docs/licensing/WEB_HANDOFF.md). Mantén habilitado el acceso a archivos del mismo repositorio fuera de `website/` para el build.

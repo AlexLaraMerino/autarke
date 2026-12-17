@@ -1,13 +1,62 @@
-# Glossary
+# Operational glossary
 
-<!-- v0.1.0 · W1 draft · 2026-12-15 -->
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Alex Lara -->
 
-Seed. The secret root of an identity. Derivation metadata. Versioned data used to reproduce each deterministic password.
+Version 1.0.0 · 2026-12-15 · W3
 
-## Backups and history
+## Frase de recuperación · Recovery phrase {#phrase}
 
-Sovereign backup. An encrypted file for full recovery. Share. A part of a distributed set that requires two distinct parts and the phrase. Ledger. The encrypted vault history.
+24 English BIP39 words encoding entropy and checksum.
 
-## Internal source references
+## Dominio canónico · Canonical domain {#domain}
 
-SPECIFICATION.md, SOVEREIGN_BACKUP_FORMAT.md, DISTRIBUTED_BACKUP_FORMAT.md, LEDGER_FORMAT.md
+domain-v1 result used for derivation, which may differ from displayed URL.
+
+## Revisión · Revision {#revision}
+
+Positive u32 derivation parameter that changes the derived password.
+
+## Perfil · Profile {#profile}
+
+v1 identifier for alphabet, length and composition.
+
+## Bóveda · Vault {#vault}
+
+Encrypted local record store including conventional values and parameters.
+
+## Contenedor · Envelope {#envelope}
+
+Encrypted, signed M5 portable file recoverable with the matching phrase.
+
+## Parte · Share {#share}
+
+One evaluation in a 2-of-3 split of ciphertext, identified by set and index.
+
+## Manifiesto soberano · Sovereign manifest {#manifest}
+
+M5 public keys and signature linking identity authority, backup and history.
+
+## Ledger · Ledger {#ledger}
+
+Authenticated chain of encrypted events, without old passwords.
+
+## Intención pendiente · Pending intent {#intent}
+
+Local encrypted record of expected names and digests during export.
+
+## Llavero · Keychain {#keychain}
+
+macOS custody of operational material with user-presence authorization.
+
+## Compactación · Compaction {#compaction}
+
+Phrase-authorized cut removing a prefix of retained events.
+
+## Suma SHA-256 · SHA-256 digest {#digest}
+
+Compares bytes to a reference without establishing provenance by itself.
+
+## Retroceso · Rollback {#rollback}
+
+Substitution with older state that may verify without a freshness expectation.

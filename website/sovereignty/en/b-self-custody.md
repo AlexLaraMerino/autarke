@@ -1,39 +1,18 @@
 # Bitcoin and self-custody
 
-W2 · v1.0 · 2026-12-15
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Alex Lara -->
 
-## Objective {#objective}
+**Reviewed** 2026-12-15 · **Version** 1.1 · CC BY-SA 4.0
 
-Understand what a key controls and what you must retain to recover a wallet.
+Study authorization and recovery through a public-network example. This area is technical and educational and offers no investment advice.
 
-## Core concepts {#concepts}
+## Chapters {#chapters}
 
-A private key authorizes signatures. In delegated custody the custodian controls the keys and access depends on its service. Technical signing ability does not settle legal ownership.
-
-## Plain-language explanation {#explanation}
-
-A BIP39-compatible mnemonic represents entropy with a checksum and derives a seed with an optional passphrase. Other standards exist. An application password and a BIP39 passphrase serve different purposes.
-
-## Technical application {#technical}
-
-Keep recovery context including format, network, key scheme and any parameters your wallet requires. A different passphrase derives a different seed. Autarké takes inspiration from Bitcoin’s principle of independent recovery. Use entirely independent seeds for each system and never enter a Bitcoin seed into Autarké or vice versa.
-
-## Fictional example {#example}
-
-Nora rehearses recovery with a test wallet holding nothing of value and follows her tool’s documentation to verify that the expected addresses return.
-
-## Risks {#risks}
-
-Copying the phrase to an external service can give others signing ability. Losing the passphrase, parameters or required keys can prevent recovery.
-
-## Common mistakes {#mistakes}
-
-Using public examples as secrets, confusing a device PIN with a backup or assuming all wallets interpret a phrase the same way.
-
-## Frequently asked questions {#faq}
-
-**Are the words enough?** It depends on the standard and wallet. You may need additional context, especially when several keys are involved.
-
-## References {#references}
-
-- [BIP39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki)
+- [II.1 · Why Bitcoin is relevant](b01-bitcoin.md) · Introductory
+- [II.2 · Public and private keys](b02-keys.md) · Intermediate
+- [II.3 · Recovery phrases](b03-seeds.md) · Intermediate
+- [II.4 · Custody models](b04-custody.md) · Introductory
+- [II.5 · Wallets and dedicated devices](b05-wallets.md) · Intermediate
+- [II.6 · Recovery and independence](b06-recovery.md) · Intermediate
+- [II.7 · What Autarké learns from Bitcoin](b07-autarke.md) · Intermediate

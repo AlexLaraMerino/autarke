@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,21 +10,26 @@ const dist = resolve(root, 'dist');
 const languages = { es: 'Español', en: 'English' };
 const mainSections = ['manifesto', 'sovereignty', 'applications', 'knowledge', 'protocol', 'donations'];
 const markdown = new MarkdownIt({ html: false });
-const protocolSlugs = {
-  es: ['descripcion', 'arquitectura', 'especificaciones', 'seguridad', 'modelo-de-amenazas', 'riesgos', 'pruebas', 'hoja-de-ruta'],
-  en: ['overview', 'architecture', 'specifications', 'security', 'threat-model', 'risks', 'tests', 'roadmap'],
+const protocolRoutes = {
+  es: { overview: 'descripcion', architecture: 'arquitectura', specification: 'especificaciones',
+    security: 'seguridad', threats: 'modelo-de-amenazas', risks: 'riesgos', verification: 'pruebas',
+    roadmap: 'hoja-de-ruta', formats: 'formatos', implementations: 'implementaciones' },
+  en: { overview: 'overview', architecture: 'architecture', specification: 'specifications',
+    security: 'security', threats: 'threat-model', risks: 'risks', verification: 'tests',
+    roadmap: 'roadmap', formats: 'formats', implementations: 'implementations' },
 };
+const protocolLegacyOrder = ['overview', 'architecture', 'specification', 'security', 'threats', 'risks', 'verification', 'roadmap'];
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const labels = {
-  es: { guideStatus: 'Borrador W1 · v0.1.0', sectionIndex: 'En esta página', prompt: 'Prompt de Virgil (.md)', kit: 'Documentación consolidada (.md)', knowledgeKit: 'Kit por idioma (.zip)', source: 'Descargar fuente Markdown', other: 'Idioma', footer: 'Documentación', next: 'Explorar las aplicaciones', project: 'Estado del proyecto' },
-  en: { guideStatus: 'W1 draft · v0.1.0', sectionIndex: 'On this page', prompt: 'Virgil prompt (.md)', kit: 'Consolidated documentation (.md)', knowledgeKit: 'Language kit (.zip)', source: 'Download Markdown source', other: 'Language', footer: 'Documentation', next: 'Explore the applications', project: 'Project status' },
+  es: { sectionIndex: 'En esta página', prompt: 'Prompt de Virgil (.md)', kit: 'Documentación consolidada (.md)', knowledgeKit: 'Kit por idioma (.zip)', source: 'Descargar fuente Markdown', other: 'Idioma', footer: 'Documentación', next: 'Explorar las aplicaciones', project: 'Estado del proyecto' },
+  en: { sectionIndex: 'On this page', prompt: 'Virgil prompt (.md)', kit: 'Consolidated documentation (.md)', knowledgeKit: 'Language kit (.zip)', source: 'Download Markdown source', other: 'Language', footer: 'Documentation', next: 'Explore the applications', project: 'Project status' },
 };
 
 function page(locale, key, guide) {
   const section = content[locale].sections[key];
   if (!section) return `${locale}/index.html`;
-  const subsection = key === 'protocol' ? protocolSlugs[locale][guide] : guide?.replace(/\.md$/, '').toLowerCase();
+  const subsection = key === 'protocol' ? protocolRoutes[locale][protocolLegacyOrder[guide] ?? guide] : guide?.replace(/\.md$/, '').toLowerCase();
   return [locale, section[0], subsection, 'index.html'].filter(Boolean).join('/');
 }
 
@@ -78,7 +84,7 @@ function render(locale, current, from, title, lead, main, guide) {
   <main id="main" tabindex="-1">${main}</main>
   <footer>
     <div class="wrap footer-inner">
-      <div>${wordmark}<p>${t.values}</p></div>
+      <div>${wordmark}<p>${t.values}</p><p><a href="mailto:alejandro.lara@almadomum.com">${locale === 'es' ? 'Comunicar una vulnerabilidad en privado' : 'Report a vulnerability privately'}</a></p></div>
       <nav aria-label="${l.footer}">${Object.keys(t.sections).map((key) => `<a href="${sectionLink(key)}">${t.sections[key][1]}</a>`).join('')}</nav>
     </div>
   </footer>
@@ -97,7 +103,7 @@ function home(locale, from) {
       <p class="lead">${t.intro}</p>
       <div class="actions">
         <a class="button" href="${link(from, page(locale, 'recovery'))}">${t.sections.recovery[1]} <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="${link(from, page(locale, 'manifesto'))}">${t.sections.manifesto[1]}</a>
+        <a class="text-link" href="${link(from, page(locale, 'sovereignty'))}">${locale === 'es' ? 'Explorar la biblioteca' : 'Explore the library'}</a>
       </div>
     </div>
     <figure class="recovery-figure">
@@ -115,27 +121,29 @@ function home(locale, from) {
   </section>`;
 }
 
-function section(locale, key, from, guides, library) {
+function section(locale, key, from) {
   const [, title, lead, entries] = content[locale].sections[key];
-  const l = labels[locale];
-  const assets = (name) => link(from, `${locale}/docs/${name}`);
-  const guideList = key === 'knowledge' ? `<p class="eyebrow">${l.guideStatus}</p><ul class="resource-list">${guides.map(({ file, title }) => `<li><a href="${link(from, page(locale, key, file))}">${escape(title)}</a></li>`).join('')}</ul><a class="text-link" href="${link(from, page(locale, 'virgil'))}">Virgil ↗</a>` : '';
-  const kit = key === 'virgil' ? `<ul class="resource-list">
-    <li><a href="${assets('VIRGIL_PROMPT.md')}" download>${l.prompt}</a></li>
-    <li><a href="${assets('AUTARKE_LLM_FULL.md')}" download>${l.kit}</a></li>
-    <li><a href="${assets('AUTARKE_KNOWLEDGE_KIT.zip')}" download>${l.knowledgeKit}</a></li>
-  </ul>` : '';
-  const index = key === 'protocol' ? `<nav class="section-index" aria-label="${l.sectionIndex}"><ul>${entries.map(([heading], i) => `<li><a href="${link(from, page(locale, key, i))}">${heading}</a></li>`).join('')}</ul></nav>` : '';
-  const topics = key === 'protocol' ? '' : entries.map(([heading, body], i) => `<section id="topic-${i + 1}"><h2>${heading}</h2>${
+  const topics = entries.map(([heading, body], i) => `<section id="topic-${i + 1}"><h2>${heading}</h2>${
     Array.isArray(body) ? '<ul>' + body.map((item) => `<li>${item}</li>`).join('') + '</ul>' : `<p>${body}</p>`
   }</section>`).join('');
-  const libraryIndex = key === 'sovereignty' ? `<nav class="section-index" aria-label="${l.sectionIndex}"><ol>${library.map(({ file, title }) => `<li><a href="${link(from, page(locale, key, file))}">${escape(title)}</a></li>`).join('')}</ol></nav>` : '';
   const centaur = key === 'manifesto' ? `<img class="pixel-centaur" src="${link(from, 'assets/pixel-48.png')}" alt="${locale === 'es' ? 'Centauro de Autarké en pixel art' : 'Autarké centaur in pixel art'}" width="384" height="248">` : '';
-  return `<div class="wrap article"><h1>${title}</h1><p class="lead">${lead}</p>${centaur}${libraryIndex}${index}${guideList}${topics}${kit}</div>`;
+  const guide = { applications: 'FEATURE_STATUS.md', recovery: 'RECOVERY_GUIDE.md' }[key];
+  const help = guide ? `<p><a href="${link(from, page(locale, 'knowledge', guide))}">${key === 'applications' ? (locale === 'es' ? 'Consultar el registro de funcionalidades' : 'Read the feature register') : (locale === 'es' ? 'Abrir la guía de recuperación' : 'Open the recovery guide')}</a></p>` : '';
+  return `<div class="wrap article"><h1>${title}</h1><p class="lead">${lead}</p>${help}${centaur}${topics}</div>`;
 }
 
-function renderMarkdown(body, locale) {
-  const tokens = markdown.parse(body.replace(/^# .*\r?\n/, ''), {});
+function renderMarkdown(body, locale, markdownLink) {
+  const source = body.replace(/^# .*\r?\n/, '').replace(/^<!-- SPDX-[^\n]+ -->\r?\n/gm, '');
+  const tokens = markdown.parse(source, {});
+  if (markdownLink) {
+    for (const token of tokens) {
+      for (const child of token.children ?? []) {
+        const href = child.type === 'link_open' && child.attrGet('href');
+        const target = href && href.match(/^([a-z0-9_-]+\.md)(#[a-z0-9-]+)?$/i);
+        if (target) child.attrSet('href', markdownLink(target[1]) + (target[2] ?? ''));
+      }
+    }
+  }
   const headings = [];
   const used = new Set();
   for (const [i, token] of tokens.entries()) {
@@ -154,7 +162,17 @@ function renderMarkdown(body, locale) {
     if (token.tag === 'h2') headings.push(`<li><a href="#${id}">${escape(heading.content)}</a></li>`);
   }
   const index = headings.length ? `<nav class="section-index" aria-label="${labels[locale].sectionIndex}"><ul>${headings.join('')}</ul></nav>` : '';
-  return index + markdown.renderer.render(tokens, markdown.options, {});
+  const tableLabel = locale === 'es' ? 'Tabla desplazable horizontalmente' : 'Horizontally scrollable table';
+  const html = markdown.renderer.render(tokens, markdown.options, {})
+    .replaceAll('<table>', `<div class="table-scroll" role="region" aria-label="${tableLabel}" tabindex="0"><table>`)
+    .replaceAll('</table>', '</table></div>')
+    .replaceAll('<th>', '<th scope="col">')
+    .replaceAll('<pre>', '<pre tabindex="0">');
+  const firstHeading = html.indexOf('<h2');
+  if (markdownLink && firstHeading >= 0) {
+    return html.slice(0, firstHeading) + index + html.slice(firstHeading);
+  }
+  return index + html;
 }
 
 async function emit(path, value) {
@@ -203,6 +221,220 @@ function zipArchive(files) {
   return Buffer.concat([...localRecords, directory, end]);
 }
 
+const educationArchive = 'AUTARKE_SOVEREIGNTY_LIBRARY.zip';
+const educationLicense = await readFile(join(root, 'sovereignty/LICENSE.txt'));
+const chapterPattern = /^[a-e]\d{2}-/;
+
+async function buildLibrary(locale) {
+  const directory = join(root, 'sovereignty', locale);
+  const library = [];
+  for (const file of (await readdir(directory)).filter((name) => name.endsWith('.md')).sort()) {
+    const body = await readFile(join(directory, file), 'utf8');
+    library.push({ file, body, title: body.split('\n')[0].slice(2) });
+    await emit(`${locale}/education/${file}`, body);
+  }
+  const es = locale === 'es';
+  const pageFor = (file) => page(locale, 'sovereignty', file === 'index.md' ? undefined : file);
+  const packageFiles = new Map(library.map(({ file, body }) => [file, body]));
+  packageFiles.set('LICENSE.txt', educationLicense);
+  await emit(`${locale}/education/LICENSE.txt`, educationLicense);
+  const zip = zipArchive(packageFiles);
+  await emit(`${locale}/education/${educationArchive}`, zip);
+  const hash = createHash('sha256').update(zip).digest('hex');
+  await emit(`${locale}/education/${educationArchive}.sha256`, `${hash}  ${educationArchive}\n`);
+  const chapters = library.filter(({ file }) => chapterPattern.test(file));
+  for (const { file, body, title } of library) {
+    const from = pageFor(file);
+    const isIndex = file === 'index.md';
+    const chapter = chapters.findIndex((entry) => entry.file === file);
+    const go = (entry, label) => entry
+      ? `<a href="${link(from, pageFor(entry.file))}">${label}: ${escape(entry.title)}</a>` : '';
+    const adjacent = chapter < 0 ? '' : `<nav class="chapter-nav" aria-label="${es ? 'Secuencia de capítulos' : 'Chapter sequence'}">${go(chapters[chapter - 1], es ? 'Anterior' : 'Previous')}${go(chapters[chapter + 1], es ? 'Siguiente' : 'Next')}</nav>`;
+    const download = (name, label) => `<a download href="${link(from, `${locale}/education/${name}`)}">${label}</a>`;
+    const downloads = isIndex
+      ? `<p class="library-download">${download(educationArchive, es ? 'Descargar biblioteca Markdown (.zip)' : 'Download Markdown library (.zip)')} · ${download(educationArchive + '.sha256', 'SHA-256')}</p>`
+      : '';
+    const back = isIndex ? '' : `<p><a href="${link(from, pageFor('index.md'))}">${es ? 'Biblioteca de soberanía digital' : 'Digital sovereignty library'}</a></p>`;
+    const description = body.split('\n\n').find((block, i) => i > 0 && !/^(?:#|<!--|\*\*|W2)/.test(block)) ?? content[locale].sections.sovereignty[2];
+    const main = `<article class="wrap article">${back}<h1>${escape(title)}</h1>${downloads}${renderMarkdown(body, locale, (target) => link(from, pageFor(target)))}${adjacent}<p>${download(file, labels[locale].source)} · ${download('LICENSE.txt', 'CC BY-SA 4.0')}</p></article>`;
+    await emit(from, render(locale, 'sovereignty', from, title, description, main, isIndex ? undefined : file));
+  }
+}
+
+const knowledgeVersion = '1.0.0';
+const knowledgeDate = '2026-12-15';
+const knowledgeZip = 'AUTARKE_KNOWLEDGE_KIT.zip';
+const knowledgeOrder = [
+  'KNOWLEDGE_INDEX', 'GETTING_STARTED', 'USER_GUIDE', 'BACKUP_GUIDE', 'RECOVERY_GUIDE', 'RECOVERY_MATRIX',
+  'SECURITY_GUIDE', 'INCIDENT_RESPONSE', 'TROUBLESHOOTING', 'FAQ', 'GLOSSARY', 'DATA_PORTABILITY',
+  'FEATURE_STATUS', 'VIRGIL_PROMPT',
+].map((name) => name + '.md');
+const portableFiles = [
+  'recovery.html', 'recovery.html.sha256', 'recovery_cli.py', 'sovereign_recovery_cli.py',
+  'recovery/cli_core.py', 'reference/python/autarke.py', 'reference/python/sovereign.py',
+  'reference/python/requirements.txt', 'reference/python/requirements-m5.txt', 'reference/python/english.txt',
+  'tests/vectors/derivation-v1.json', 'tests/vectors/sovereign-m5-v1.json',
+  'LICENSES/MIT.txt', 'THIRD_PARTY_NOTICES.md',
+];
+const project = resolve(root, '..');
+const portable = await Promise.all(portableFiles.map(async (file) =>
+  [`tools/${file}`, await readFile(join(project, file))]));
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
+async function buildKnowledge(locale) {
+  const es = locale === 'es';
+  const t = content[locale];
+  const l = labels[locale];
+  const pageFor = (file) => file === 'VIRGIL_PROMPT.md'
+    ? page(locale, 'virgil')
+    : page(locale, 'knowledge', file === 'KNOWLEDGE_INDEX.md' ? undefined : file);
+  const documents = await Promise.all(knowledgeOrder.map(async (file) => {
+    const body = await readFile(join(root, 'knowledge', locale, file), 'utf8');
+    return { file, body, title: body.split('\n')[0].slice(2) };
+  }));
+  const files = new Map(documents.map(({ file, body }) => [file, body]));
+  const header = es
+    ? 'Usa el registro de estado para verificar alcance. Ubica el caso R, I o D antes de sugerir una acción. Cita archivo y ancla indicados. Ante datos insuficientes, conserva materiales y reconoce el límite. Solo datos ficticios.'
+    : 'Check scope in the feature register. Identify the R, I or D case before suggesting an action. Cite the specified file and anchor. When information is missing, preserve materials and state the limit. Fictional data only.';
+  const catalog = documents.map(({ file, title }) => `- [${title}](${file})`).join('\n');
+  const joined = documents.map(({ file, body, title }) => {
+    const sections = body.replace(/^# [^\n]+\n/, '')
+      .replace(/^<!-- SPDX-[^\n]+ -->\n/gm, '')
+      .replace(/^## /gm, '### ').trim();
+    return `## ${title}\n\n${es ? 'Fuente' : 'Source'}: \`${file}\`\n\n${sections}`;
+  }).join('\n\n---\n\n');
+  const consolidated = `# Autarké Knowledge · ${locale} · v${knowledgeVersion}\n\n${knowledgeDate} · CC BY-SA 4.0\n\n${header}\n\n${catalog}\n\n${joined}\n`;
+  const readyName = `VIRGIL_READY_TO_USE_${locale.toUpperCase()}.md`;
+  const candidateName = 'VIRGIL_PROMPT_CANDIDATE.md';
+  const [start, candidate] = await Promise.all(['START.md', candidateName].map((file) =>
+    readFile(join(root, 'virgil', locale, file), 'utf8')));
+  const releaseName = 'VIRGIL_PROMPT_1.1.0.md';
+  // Promote the exact instruction body evaluated in QA.1.2.
+  const instructionStart = candidate.indexOf('**You are a guide, not a custodian.**');
+  if (instructionStart < 0) throw new Error(`Missing Virgil instruction body: ${locale}`);
+  const release = `# Virgil · 1.1.0 experimental\n\n2026-12-16 · QA.1.2 · Knowledge 1.0.0\n\n${candidate.slice(instructionStart)}`;
+  const readyIntro = es
+    ? 'Usa el prompt Virgil 1.1.0 experimental como instrucciones. El Knowledge adjunto incluye su prompt original como referencia histórica y el registro de funcionalidades bajo `FEATURE_STATUS.md`. Cita el archivo y ancla o caso indicados en el consolidado.'
+    : 'Use the Virgil 1.1.0 experimental prompt as the instructions. The attached Knowledge includes its original prompt for historical reference and the feature register under `FEATURE_STATUS.md`. Cite the source file and anchor or case shown in the consolidated text.';
+  const ready = `# Virgil · 1.1.0 experimental · 2026-12-16\n\n${readyIntro}\n\n${start.trim()}\n\n---\n\n${release.trim()}\n\n---\n\n${consolidated}`;
+  for (const [file, bytes] of [[readyName, ready], [releaseName, release], [candidateName, candidate]]) {
+    await emit(`${locale}/docs/${file}`, bytes);
+    await emit(`${locale}/docs/${file}.sha256`, `${sha256(bytes)}  ${file}\n`);
+  }
+  const virgilManifest = [[readyName, ready], [releaseName, release], [candidateName, candidate],
+    ['VIRGIL_PROMPT.md', files.get('VIRGIL_PROMPT.md')], ['AUTARKE_LLM_FULL.md', consolidated],
+    ['FEATURE_STATUS.md', files.get('FEATURE_STATUS.md')]];
+  await emit(`${locale}/docs/VIRGIL_MANIFEST.sha256`, virgilManifest
+    .map(([file, bytes]) => `${sha256(bytes)}  ${file}\n`).join(''));
+  files.set('AUTARKE_LLM_FULL.md', consolidated);
+  files.set('VERSION.txt', `Autarké Knowledge ${knowledgeVersion} · ${locale} · ${knowledgeDate}\n`);
+  files.set('LICENSE.txt', educationLicense);
+  for (const [file, data] of files) await emit(`${locale}/docs/${file}`, data);
+  const kit = new Map([...files, ...portable]);
+  const integrity = [...kit].map(([file, bytes]) => `${sha256(bytes)}  ${file}`).join('\n') + '\n';
+  kit.set('MANIFEST.sha256', integrity);
+  const zip = zipArchive(kit);
+  await emit(`${locale}/docs/${knowledgeZip}`, zip);
+  await emit(`${locale}/docs/${knowledgeZip}.sha256`, `${sha256(zip)}  ${knowledgeZip}\n`);
+  await emit(`${locale}/llms-full.txt`, consolidated);
+  const from = `${locale}/llms.txt`;
+  await emit(from, `# Autarké Knowledge · v${knowledgeVersion} · ${locale}\n\n> ${t.intro} ${t.warning}\n\n- [${t.sections.protocol[1]}](${link(from, page(locale, 'protocol'))})\n- [${es ? 'Especificaciones' : 'Specifications'}](${link(from, page(locale, 'protocol', 2))})\n${documents.map(({ file, title }) => `- [${title}](docs/${file})`).join('\n')}\n- [${l.kit}](llms-full.txt)\n`);
+  for (const { file, body, title } of documents) {
+    const from = pageFor(file);
+    const isVirgil = file === 'VIRGIL_PROMPT.md';
+    const isIndex = file === 'KNOWLEDGE_INDEX.md';
+    const download = (name, label) => `<a download href="${link(from, `${locale}/docs/${name}`)}">${label}</a>`;
+    const menu = isIndex || isVirgil
+      ? `<ul class="resource-list"><li>${download(knowledgeZip, l.knowledgeKit)} · ${download(knowledgeZip + '.sha256', 'SHA-256')}</li><li>${download('AUTARKE_LLM_FULL.md', l.kit)}</li>${isVirgil ? `<li>${download(file, l.prompt)}</li>` : ''}</ul>`
+      : '';
+    const back = isIndex ? '' : `<p><a href="${link(from, pageFor('KNOWLEDGE_INDEX.md'))}">Knowledge</a></p>`;
+    if (isVirgil) {
+      const readyLabel = es ? 'Descargar Virgil listo para usar (.md)' : 'Download Virgil ready to use (.md)';
+      const advancedLabel = es ? 'Descargas avanzadas' : 'Advanced downloads';
+      const originalLabel = es ? 'Prompt original 1.0.0' : 'Original prompt 1.0.0';
+      const releaseLabel = es ? 'Prompt 1.1.0 experimental (.md)' : 'Experimental prompt 1.1.0 (.md)';
+      const candidateLabel = es ? 'Prompt candidato 1.1.0-rc.1 (.md)' : 'Candidate prompt 1.1.0-rc.1 (.md)';
+      const main = `<article class="wrap article">${back}<h1>Virgil</h1>
+<p>${download(readyName, readyLabel)} · ${download(readyName + '.sha256', 'SHA-256')}</p>
+${renderMarkdown(start, locale, (target) => link(from, pageFor(target)))}
+<p><a href="${link(from, pageFor('KNOWLEDGE_INDEX.md'))}">${es ? 'Leer el índice de Knowledge' : 'Read the Knowledge index'}</a></p>
+<h2>${advancedLabel}</h2>${menu}
+<p>${download(releaseName, releaseLabel)} · ${download(releaseName + '.sha256', 'SHA-256')} · ${download('VIRGIL_MANIFEST.sha256', es ? 'Manifiesto' : 'Manifest')}</p>
+<p>${download(candidateName, candidateLabel)} · ${download('FEATURE_STATUS.md', es ? 'Estado de funcionalidades' : 'Feature status')} · ${download('LICENSE.txt', 'CC BY-SA 4.0')}</p>
+<details><summary>${originalLabel}</summary>${renderMarkdown(body, locale, (target) => link(from, pageFor(target)))}</details></article>`;
+      await emit(from, render(locale, 'virgil', from, 'Virgil', t.sections.virgil[2], main));
+      continue;
+    }
+    const main = `<article class="wrap article">${back}<h1>${escape(title)}</h1>${menu}${renderMarkdown(body, locale, (target) => link(from, pageFor(target)))}<p>${download(file, l.source)} · ${download('LICENSE.txt', 'CC BY-SA 4.0')}</p></article>`;
+    await emit(from, render(locale, 'knowledge', from, title, t.sections.knowledge[2], main, isIndex ? undefined : file));
+  }
+}
+
+const protocolArchive = 'AUTARKE_PROTOCOL_KIT.zip';
+const protocolDocs = [
+  'index', 'architecture', 'specification', 'formats', 'security', 'threats', 'risks',
+  'implementations', 'verification', 'roadmap',
+];
+const approvedPaths = new Set((await readFile(join(project, 'docs/licensing/PUBLICATION_FILES.txt'), 'utf8')).trim().split('\n'));
+const protocolSources = (await readFile(join(root, 'protocol/FILES.txt'), 'utf8')).trim().split('\n');
+if (new Set(protocolSources).size !== protocolSources.length) throw new Error('Duplicate Protocol Kit source');
+const protocolShared = await Promise.all(protocolSources.map(async (file) => {
+  if (!approvedPaths.has(file)) throw new Error(`Protocol Kit source is outside the publication inventory: ${file}`);
+  return [file, await readFile(join(project, file))];
+}));
+
+async function buildProtocol(locale) {
+  const es = locale === 'es';
+  const t = content[locale];
+  const base = `${locale}/technical`;
+  const downloads = (from, name) => link(from, `${base}/${name}`);
+  const pageFor = (id) => page(locale, 'protocol', id === 'index' ? undefined : id);
+  const documents = await Promise.all(protocolDocs.map(async (id) => {
+    const file = `protocol/${locale}/${id}.md`;
+    if (!approvedPaths.has(`website/${file}`)) throw new Error(`Missing publication entry: website/${file}`);
+    const body = await readFile(join(root, file), 'utf8');
+    return { id, file, body, title: body.split('\n')[0].slice(2) };
+  }));
+  const spec = await readFile(join(project, es ? 'docs/es/SPECIFICATION.md' : 'SPECIFICATION.md'), 'utf8');
+  const end = es ? '## Contrato de pruebas y errores' : '## Test contract and failure rules';
+  const contract = spec.slice(spec.indexOf('## P-01'), spec.indexOf(end))
+    .replace(/^## P-(\d\d) (.*)$/gm, '## P-$1 $2 {#p-$1}').trim();
+  if (!contract.startsWith('## P-01') || !contract.includes('{#p-04}')) {
+    throw new Error(`Cannot locate canonical derivation sections in ${locale}`);
+  }
+  const kit = new Map(protocolShared);
+  const version = '1.0.0 · 2026-12-16';
+  const start = es
+    ? '# Autarké Protocol Kit\n\nSolo datos ficticios. Abre [el índice técnico](protocol/es/index.md). Consulta [instrucciones de construcción](protocol/es/verification.md) y verifica MANIFEST.sha256. Los archivos históricos pueden incluir enlaces a propuestas de red que quedan deliberadamente fuera del kit.'
+    : '# Autarké Protocol Kit\n\nFictional data only. Open the [technical index](protocol/en/index.md). See [build instructions](protocol/en/verification.md) and verify MANIFEST.sha256. Historical source files may refer to network proposals deliberately outside the kit.';
+  kit.set('START.md', `${start}\n\n${version}\n`);
+  kit.set('VERSION.txt', `Autarké Protocol Kit · ${locale} · ${version}\n`);
+  for (const { id, file, body } of documents) {
+    const packaged = id === 'specification' ? `${body}\n${contract}\n` : body;
+    kit.set(file, packaged);
+    await emit(`${base}/${id}.md`, packaged);
+  }
+  kit.set('MANIFEST.sha256', [...kit].map(([file, bytes]) => `${sha256(bytes)}  ${file}`).join('\n') + '\n');
+  const zip = zipArchive(kit);
+  await emit(`${base}/${protocolArchive}`, zip);
+  await emit(`${base}/${protocolArchive}.sha256`, `${sha256(zip)}  ${protocolArchive}\n`);
+  for (const document of documents) {
+    const { id, title } = document;
+    const from = pageFor(id);
+    const isIndex = id === 'index';
+    const extra = isIndex ? `<p><a download href="${downloads(from, protocolArchive)}">Protocol Kit (.zip)</a> · <a download href="${downloads(from, protocolArchive + '.sha256')}">SHA-256</a></p><p><a href="${link(from, page(locale, 'knowledge'))}">Knowledge</a> · <a href="${link(from, page(locale, 'sovereignty'))}">${t.sections.sovereignty[1]}</a></p>` : '';
+    const back = isIndex ? '' : `<p><a href="${link(from, pageFor('index'))}">${t.sections.protocol[1]}</a></p>`;
+    const body = renderMarkdown(kit.get(document.file), locale, (target) => link(from, pageFor(target.slice(0, -3))));
+    const main = `<article class="wrap article">${back}<h1>${escape(title)}</h1>${extra}${body}<p><a download href="${downloads(from, id + '.md')}">${labels[locale].source}</a></p></article>`;
+    await emit(from, render(locale, 'protocol', from, title, t.sections.protocol[2], main, isIndex ? undefined : id));
+  }
+  const overview = pageFor('overview');
+  const title = es ? 'Descripción técnica' : 'Technical overview';
+  const message = es ? 'Consulta la portada técnica de M0–M5 y sus descargas.' : 'Open the M0–M5 technical index and downloads.';
+  await emit(overview, render(locale, 'protocol', overview, title, message,
+    `<article class="wrap article"><h1>${title}</h1><p><a href="${link(overview, pageFor('index'))}">${message}</a></p></article>`, 'overview'));
+}
+
 if (process.argv.length > 2) throw new Error('Only the local, noindex review build is supported.');
 await rm(dist, { recursive: true, force: true });
 await emit('assets/site.css', await readFile(join(root, 'src/site.css')));
@@ -213,50 +445,38 @@ await emit('index.html', `<!doctype html><html lang="es"><meta charset="utf-8"><
 
 for (const locale of Object.keys(languages)) {
   const t = content[locale];
-  const knowledge = join(root, 'knowledge', locale);
-  const files = new Map();
-  for (const file of (await readdir(knowledge)).filter((name) => name.endsWith('.md')).sort()) {
-    files.set(file, await readFile(join(knowledge, file), 'utf8'));
-  }
-  const guides = [...files].filter(([file]) => file !== 'VIRGIL_PROMPT.md').map(([file, body]) => ({ file, body, title: body.split('\n')[0].slice(2) }));
-  const library = [];
-  for (const file of (await readdir(join(root, 'sovereignty', locale))).filter((name) => name.endsWith('.md')).sort()) {
-    const body = await readFile(join(root, 'sovereignty', locale, file), 'utf8');
-    library.push({ file, body, title: body.split('\n')[0].slice(2) });
-  }
-  const consolidated = '# Autarké Knowledge · v0.1.0 · ' + locale + '\n\n' + guides.map(({ file, body }) => `<!-- ${file} -->\n\n${body.trimEnd()}`).join('\n\n---\n\n') + '\n';
-  files.set('AUTARKE_LLM_FULL.md', consolidated);
-  for (const [file, body] of files) await emit(`${locale}/docs/${file}`, body);
-  await emit(`${locale}/docs/AUTARKE_KNOWLEDGE_KIT.zip`, zipArchive(files));
-  await emit(`${locale}/llms-full.txt`, consolidated);
-  await emit(`${locale}/llms.txt`, `# Autarké\n\n> ${t.warning}\n\n${guides.map(({ file, title }) => `- [${title}](docs/${file})`).join('\n')}\n- [Virgil](docs/VIRGIL_PROMPT.md)\n- [Autarké Knowledge](llms-full.txt)\n`);
-
   const mainPage = page(locale, 'home');
   await emit(mainPage, render(locale, 'home', mainPage, 'Autarké', t.intro, home(locale, mainPage)));
+  const donationPage = page(locale, 'donations');
+  const es = locale === 'es';
+  const signedFiles = ['donations.txt', 'donations.txt.asc', 'autarke-public-key.asc', 'FINGERPRINT.txt'];
+  const paymentFolder = 'donation-files';
+  const donationSource = await readFile(join(root, 'donations', 'donations.txt'), 'utf8');
+  for (const name of [...signedFiles, 'silent.png', 'onchain.png']) {
+    await emit(`${paymentFolder}/${name}`, await readFile(join(root, 'donations', name)));
+  }
+  const methods = [
+    ['sp1', 'silent.png', es ? 'Silent Payments · Preferente' : 'Silent Payments · Preferred'],
+    ['bc1', 'onchain.png', es ? 'Bitcoin convencional · Alternativa' : 'On-chain Bitcoin · Alternative'],
+  ].map(([prefix, qr, label]) => {
+    const addresses = donationSource.split(/\r?\n/).filter(line => line.startsWith(prefix));
+    if (addresses.length !== 1 || !/^[a-z0-9]+$/.test(addresses[0])) throw new Error('Invalid donation source');
+    const address = addresses[0];
+    return `<section><h2>${label}</h2><p><code>${address}</code></p><img class="donation-qr" width="216" src="${link(donationPage, paymentFolder + '/' + qr)}" alt="${es ? 'Código QR de la dirección indicada arriba' : 'QR code for the address shown above'}"></section>`;
+  }).join('');
+  const downloads = signedFiles.map(name => `<li><a download href="${link(donationPage, paymentFolder + '/' + name)}">${name}</a></li>`).join('');
+  const donationGuide = await readFile(join(root, 'donations', locale + '.md'), 'utf8');
+  const [, donationTitle, donationLead] = t.sections.donations;
+  await emit(donationPage, render(locale, 'donations', donationPage, donationTitle, donationLead,
+    `<article class="wrap article"><h1>${donationTitle}</h1>${methods}<ul class="resource-list">${downloads}</ul>${renderMarkdown(donationGuide, locale)}</article>`));
   for (const [key, [, title, lead]] of Object.entries(t.sections)) {
+    if (['sovereignty', 'knowledge', 'virgil', 'protocol', 'donations'].includes(key)) continue;
     const from = page(locale, key);
-    await emit(from, render(locale, key, from, title, lead, section(locale, key, from, guides, library)));
+    await emit(from, render(locale, key, from, title, lead, section(locale, key, from)));
   }
-  for (const [i, [title, body]] of t.sections.protocol[3].entries()) {
-    const from = page(locale, 'protocol', i);
-    const description = typeof body === 'string' ? body : t.sections.protocol[2];
-    const details = Array.isArray(body) ? '<ul>' + body.map((item) => `<li>${item}</li>`).join('') + '</ul>' : `<p class="lead">${body}</p>`;
-    const back = link(from, page(locale, 'protocol'));
-    const main = `<article class="wrap article"><a class="text-link" href="${back}">${t.sections.protocol[1]}</a><h1>${title}</h1>${details}</article>`;
-    await emit(from, render(locale, 'protocol', from, title, description, main, i));
-  }
-  for (const { file, body, title } of guides) {
-    const from = page(locale, 'knowledge', file);
-    const l = labels[locale];
-    const main = `<article class="wrap article"><h1>${escape(title)}</h1><p class="eyebrow">${l.guideStatus}</p>${renderMarkdown(body, locale)}<p><a class="text-link" download href="${link(from, `${locale}/docs/${file}`)}">${l.source}</a></p></article>`;
-    await emit(from, render(locale, 'knowledge', from, title, t.sections.knowledge[2], main, file));
-  }
-  for (const { file, body, title } of library) {
-    const from = page(locale, 'sovereignty', file);
-    await emit(`${locale}/education/${file}`, body);
-    const main = `<article class="wrap article"><a href="${link(from, page(locale, 'sovereignty'))}">${t.sections.sovereignty[1]}</a><h1>${escape(title)}</h1>${renderMarkdown(body, locale)}<p><a download href="${link(from, `${locale}/education/${file}`)}">${labels[locale].source}</a></p></article>`;
-    await emit(from, render(locale, 'sovereignty', from, title, t.sections.sovereignty[2], main, file));
-  }
+  await buildProtocol(locale);
+  await buildKnowledge(locale);
+  await buildLibrary(locale);
 }
 
 await emit('llms.txt', '# Autarké Knowledge\n\n- [Español](es/llms.txt)\n- [English](en/llms.txt)\n');

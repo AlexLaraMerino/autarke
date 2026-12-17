@@ -9,6 +9,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'reference/python'))
 import sovereign as s
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 ROOT_WORDS='abandon '*23+'art'
@@ -130,6 +131,60 @@ class SovereignTests(unittest.TestCase):
         py_blob=s.seal(1,self.body,*py_writer)
         self.assertEqual(json.loads(rust(23,py_blob,ROOT_WORDS.encode())),self.body)
         self.assertEqual(s.open_artifact(1,rust(22,self.enrollment[:273]+s.encoded(self.body),self.device),ROOT_WORDS),self.body)
+
+    def test_backup_ledger_anchor_conformance(self):
+        device = Ed25519PrivateKey.from_private_bytes(self.device)
+        record = VAULT['credentials'][0]['id']
+        first = s.append_event(self.identity, self.certificate, device, bytes(32), 11, 'create', record)
+        previous = s.digest(first)
+        second = s.append_event(self.identity, self.certificate, device, previous, 12, 'renew', record)
+        anchor = s.authorize_cut(ROOT_WORDS, previous)
+        tampered = anchor[:-1] + bytes([anchor[-1] ^ 1])
+
+        for name, ledger in (
+            ('empty, omitted', {'frames': []}),
+            ('empty, null', {'frames': [], 'anchor': None}),
+            ('unanchored events, omitted', {'frames': [first.hex(), second.hex()]}),
+            ('unanchored events, null', {'frames': [first.hex(), second.hex()], 'anchor': None}),
+            ('anchored suffix', {'frames': [second.hex()], 'anchor': anchor.hex()}),
+        ):
+            with self.subTest(case=name):
+                body = {**self.body, 'ledger': ledger}
+                python_blob = s.seal(1, body, self.identity, self.certificate, device)
+                rust_blob = rust(22, self.enrollment[:273] + s.encoded(body), self.device)
+                self.assertEqual(json.loads(rust(23, python_blob, ROOT_WORDS.encode())), body)
+                self.assertEqual(s.open_artifact(1, rust_blob, ROOT_WORDS), body)
+
+        # Authenticate malformed payloads so readers reach the schema and continuity checks.
+        public = s.SUITE.kem.deserialize_public_key(self.identity[32:64])
+        def seal_for_reader(raw):
+            enc, context = s.SUITE.create_sender_context(public, s.INFO[1])
+            prefix = self.enrollment[:273]
+            clear = prefix + device.sign(s.INFO[1] + prefix + raw) + raw
+            header = s.HEADER.pack(b'AUTARK5\0', 1, 1, 0, 32, 1, 3, len(clear) + 16, enc)
+            return header + context.seal(clear, header)
+
+        def with_ledger(ledger):
+            return s.encoded({**self.body, 'ledger': ledger})
+
+        for name, raw in (
+            ('malformed anchor', with_ledger({'frames': [], 'anchor': '00'})),
+            ('tampered anchor', with_ledger({'frames': [second.hex()], 'anchor': tampered.hex()})),
+            ('required continuity anchor omitted', with_ledger({'frames': [second.hex()]})),
+            ('required continuity anchor null', with_ledger({'frames': [second.hex()], 'anchor': None})),
+            ('unknown nested key', with_ledger({'frames': [], 'extra': None})),
+            ('duplicate frames', with_ledger({'frames': []}).replace(b'"frames":[]', b'"frames":[],"frames":[]')),
+            ('duplicate anchor', with_ledger({'frames': [], 'anchor': None}).replace(
+                b'"anchor":null', b'"anchor":null,"anchor":null')),
+            ('missing frames', with_ledger({'anchor': None})),
+            ('missing top-level ledger', s.encoded({k: v for k, v in self.body.items() if k != 'ledger'})),
+        ):
+            blob = seal_for_reader(raw)
+            with self.subTest(case=name):
+                with self.assertRaises(ValueError):
+                    rust(23, blob, ROOT_WORDS.encode())
+                with self.assertRaises(InvalidSignature if name == 'tampered anchor' else ValueError):
+                    s.open_artifact(1, blob, ROOT_WORDS)
 
     def test_operational_material_cannot_open_backup_or_history(self):
         device=Ed25519PrivateKey.from_private_bytes(self.device)
