@@ -1,6 +1,6 @@
-# Autarké Web · W3
+# Autarké Web · revisión 2.0
 
-Web estática bilingüe experimental de `autarkeproject.org`. Conserva la identidad visual aprobada de W0 y la estructura de W2.
+Web estática bilingüe de `autarkeproject.org`. La revisión 2.0 presenta Autarké como ecosistema y conserva la identidad visual, las rutas previas y las descargas de W0–W4. Las páginas de Kleis, Cockroach, HounDog, diario y hoja de ruta separan el estado actual de la referencia técnica histórica. Las aplicaciones siguen siendo experimentales.
 
 ## Compilación y vista local
 

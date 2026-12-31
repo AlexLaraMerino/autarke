@@ -56,6 +56,10 @@ for (const [path, html] of pages) {
       assert.ok(pages.has(fromPublicUrl(href)), href);
       continue;
     }
+    if (href === 'https://github.com/autarke-project' && tag === 'a' && attribute === 'href') {
+      assert.ok(['es/aplicaciones/index.html', 'en/applications/index.html'].some(route => path === resolve(dist, route)), path);
+      continue;
+    }
     if (href.startsWith('https://') && tag === 'a' && attribute === 'href') {
       assert.match(path, /\/(?:(?:soberania-digital|digital-sovereignty|knowledge|protocolo|protocol)\/[^/]+|virgil)\/index\.html$/);
       continue;
@@ -99,6 +103,12 @@ for (const [path, html] of pages) {
   alternates++;
 }
 assert.equal(alternates, pages.size - 1);
+for (const [locale, routes] of Object.entries({ es: ['kleis','cockroach','houndog','diario','hoja-de-ruta'], en: ['kleis','cockroach','houndog','development','roadmap'] })) {
+  for (const route of routes) assert.ok(pages.has(resolve(dist, locale, route, 'index.html')), `${locale}/${route}`);
+  const home = pages.get(resolve(dist, locale, 'index.html'));
+  for (const route of routes) assert.ok(home.includes(`href="${route}/index.html"`), `${locale} home: ${route}`);
+}
+
 if (indexable) {
   const sitemap = await readFile(resolve(dist, 'sitemap.xml'), 'utf8');
   assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);

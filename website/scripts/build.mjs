@@ -13,7 +13,8 @@ const robots = indexable ? 'index, follow' : 'noindex, nofollow';
 const publicUrl = (file) => 'https://autarkeproject.org/' + (file === 'index.html' ? '' : file);
 const htmlPages = new Set();
 const languages = { es: 'Español', en: 'English' };
-const mainSections = ['manifesto', 'sovereignty', 'applications', 'knowledge', 'protocol', 'donations'];
+const mainSections = ['manifesto', 'applications', 'sovereignty', 'knowledge', 'protocol', 'donations'];
+const projectKeys = ['kleis', 'cockroach', 'houndog'];
 const markdown = new MarkdownIt({ html: false });
 const protocolRoutes = {
   es: { overview: 'descripcion', architecture: 'arquitectura', specification: 'especificaciones',
@@ -88,7 +89,7 @@ function render(locale, current, from, title, lead, main, guide) {
   </header>
   <nav class="wrap quick-links" aria-label="${locale === 'es' ? 'Accesos directos' : 'Quick links'}">${quickLinks}</nav>
   <aside class="notice"><div class="wrap"><span aria-hidden="true">●</span> ${t.warning}</div></aside>
-  <main id="main" tabindex="-1">${main}</main>
+  <main id="main" tabindex="-1">${['protocol', 'knowledge', 'virgil', 'recovery'].includes(current) ? `<p class="wrap historic-note">${locale === 'es' ? 'Documentación de referencia histórica de Kleis (M0–M5). Para el estado actual:' : 'Historical Kleis reference documentation (M0–M5). For current status:'} <a href="${sectionLink('kleis')}">Kleis</a>.</p>` : ''}${main}</main>
   <footer>
     <div class="wrap footer-inner">
       <div>${wordmark}<p>${t.values}</p><p><a href="mailto:alejandro.lara@almadomum.com">${locale === 'es' ? 'Comunicar una vulnerabilidad en privado' : 'Report a vulnerability privately'}</a></p></div>
@@ -109,13 +110,13 @@ function home(locale, from) {
       <h1>${t.tagline.map((line) => `<span>${line}</span>`).join('')}</h1>
       <p class="lead">${t.intro}</p>
       <div class="actions">
-        <a class="button" href="${link(from, page(locale, 'recovery'))}">${t.sections.recovery[1]} <span aria-hidden="true">↗</span></a>
+        <a class="button" href="${link(from, page(locale, 'applications'))}">${t.sections.applications[1]} <span aria-hidden="true">↗</span></a>
         <a class="text-link" href="${link(from, page(locale, 'sovereignty'))}">${locale === 'es' ? 'Explorar la biblioteca' : 'Explore the library'}</a>
       </div>
     </div>
-    <figure class="recovery-figure">
+    <figure class="recovery-figure ecosystem-figure">
       <figcaption>${t.diagram}</figcaption>
-      <ol>${t.diagramSteps.map(([step, explanation]) => `<li><strong>${step}</strong><span>${explanation}</span></li>`).join('')}</ol>
+      <ul>${t.diagramSteps.map(([step, explanation, key]) => `<li><a href="${link(from, page(locale, key))}"><strong>${step}</strong><span>${explanation}</span></a></li>`).join('')}</ul>
     </figure>
   </section>
   <section class="approach"><div class="wrap">
@@ -124,7 +125,7 @@ function home(locale, from) {
   </div></section>
   <section class="wrap progress">
     <h2>${t.progress}</h2><p>${t.progressText}</p>
-    <a class="text-link" href="${link(from, page(locale, 'applications'))}">${l.next} <span aria-hidden="true">↗</span></a>
+    <a class="text-link" href="${link(from, page(locale, 'applications'))}">${l.next} <span aria-hidden="true">↗</span></a> · <a class="text-link" href="${link(from, page(locale, 'development'))}">${t.sections.development[1]}</a> · <a class="text-link" href="${link(from, page(locale, 'roadmap'))}">${t.sections.roadmap[1]}</a>
   </section>`;
 }
 
@@ -136,7 +137,11 @@ function section(locale, key, from) {
   const centaur = key === 'manifesto' ? `<img class="pixel-centaur" src="${link(from, 'assets/pixel-48.png')}" alt="${locale === 'es' ? 'Centauro de Autarké en pixel art' : 'Autarké centaur in pixel art'}" width="384" height="248">` : '';
   const guide = { applications: 'FEATURE_STATUS.md', recovery: 'RECOVERY_GUIDE.md' }[key];
   const help = guide ? `<p><a href="${link(from, page(locale, 'knowledge', guide))}">${key === 'applications' ? (locale === 'es' ? 'Consultar el registro de funcionalidades' : 'Read the feature register') : (locale === 'es' ? 'Abrir la guía de recuperación' : 'Open the recovery guide')}</a></p>` : '';
-  return `<div class="wrap article"><h1>${title}</h1><p class="lead">${lead}</p>${help}${centaur}${topics}</div>`;
+  const t = content[locale];
+  const es = locale === 'es';
+  const projectCards = key === 'applications' ? `<div class="project-list">${projectKeys.map(id => `<article><h2><a href="${link(from, page(locale, id))}">${t.sections[id][1]}</a></h2><p>${t.sections[id][2]}</p></article>`).join('')}</div><section><h2>${es ? 'Conocimiento y desarrollo' : 'Knowledge and development'}</h2><ul class="resource-list">${['knowledge','virgil','development','roadmap'].map(id => `<li><a href="${link(from, page(locale, id))}">${t.sections[id][1]}</a></li>`).join('')}</ul><p><a href="https://github.com/autarke-project">GitHub · autarke-project</a> — ${es ? 'Los repositorios de desarrollo no están abiertos al público.' : 'The development repositories are not open to the public.'}</p></section>` : '';
+  const projectNav = projectKeys.includes(key) ? `<p><a href="${link(from, page(locale, 'applications'))}">${es ? 'Todos los proyectos' : 'All projects'}</a> · <a href="${link(from, page(locale, 'roadmap'))}">${t.sections.roadmap[1]}</a></p>` : '';
+  return `<div class="wrap article"><h1>${title}</h1><p class="lead">${lead}</p>${projectCards}${projectNav}${key !== 'applications' ? help : ''}${centaur}${topics}</div>`;
 }
 
 function renderMarkdown(body, locale, markdownLink) {
