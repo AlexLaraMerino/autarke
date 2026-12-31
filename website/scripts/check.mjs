@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { content } from '../src/content.mjs';
+import { primarySections, hierarchy } from '../src/navigation.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const indexable = process.env.VERCEL_ENV === 'production';
@@ -48,16 +49,20 @@ for (const [path, html] of pages) {
     ? (await readFile(new URL('../donations/donations.txt', import.meta.url), 'utf8')).match(addressPattern)
     : [];
   assert.deepEqual(html.match(addressPattern) ?? [], signedAddresses, path);
-  assert.doesNotMatch(html.replaceAll('alejandro.lara@almadomum.com', '').replaceAll('user@example.com', ''), /(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|-----BEGIN [^-]+PRIVATE KEY-----|\/Users\/)/);
+  assert.doesNotMatch(html.replaceAll('alejandro.lara@almadomum.com', '').replaceAll('contact@autarkeproject.org', '').replaceAll('user@example.com', ''), /(?:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|-----BEGIN [^-]+PRIVATE KEY-----|\/Users\/)/);
   assert.ok(html.includes('<main'), path);
   for (const [, tag, attribute, href] of html.matchAll(/<(\w+)\b[^<>]*?\b(srcset|src|href)="([^"]+)"/g)) {
     if (tag === 'a' && attribute === 'href' && href === 'mailto:alejandro.lara@almadomum.com') continue;
+    if (tag === 'a' && attribute === 'href' && href === 'mailto:contact@autarkeproject.org') {
+      assert.ok(['es/nosotros/index.html', 'en/about/index.html'].some(route => path === resolve(dist, route)), path);
+      continue;
+    }
     if (indexable && tag === 'link' && attribute === 'href' && href.startsWith('https://autarkeproject.org/')) {
       assert.ok(pages.has(fromPublicUrl(href)), href);
       continue;
     }
     if (href === 'https://github.com/autarke-project' && tag === 'a' && attribute === 'href') {
-      assert.ok(['es/aplicaciones/index.html', 'en/applications/index.html'].some(route => path === resolve(dist, route)), path);
+      assert.ok(['es/desarrollo/index.html', 'en/development-hub/index.html'].some(route => path === resolve(dist, route)), path);
       continue;
     }
     if (href.startsWith('https://') && tag === 'a' && attribute === 'href') {
@@ -100,13 +105,44 @@ for (const [path, html] of pages) {
   } else assert.equal(translations.length, 1, path);
   assert.match(html, /class="skip" href="#main"/);
   assert.match(html, /id="main" tabindex="-1"/);
+  assert.doesNotMatch(html, /class="wrap quick-links"/);
+  const nav = html.match(/<nav class="desktop-nav"[^>]*>(.*?)<\/nav>/s)?.[1];
+  assert.ok(nav, path);
+  const destinations = [...nav.matchAll(/<a href="([^"]+)"[^>]*>/g)].map(([, href]) => resolve(dirname(path), href));
+  assert.deepEqual(destinations, primarySections.map(key => resolve(dist, language, content[language].sections[key][0], 'index.html')), path);
+  const mobile = html.match(/<details class="mobile-nav"><summary>.*?<\/summary><nav[^>]*>(.*?)<\/nav><\/details>/s)?.[1];
+  assert.equal(mobile, nav, path);
+  const isHome = path === resolve(dist, language, 'index.html');
+  assert.equal(html.includes('class="wrap breadcrumbs"'), !isHome, path);
+  if (!isHome) {
+    const slug = relative(resolve(dist, language), path).split(sep)[0];
+    const key = Object.keys(content[language].sections).find(key => content[language].sections[key][0] === slug);
+    assert.ok(key && Object.hasOwn(hierarchy, key), path);
+    const active = hierarchy[key][0] ?? key;
+    assert.equal((nav.match(/aria-current=/g) ?? []).length, 1, path);
+    const activeHref = nav.match(/<a href="([^"]+)" aria-current="(?:page|true)">/)[1];
+    assert.equal(resolve(dirname(path), activeHref), resolve(dist, language, content[language].sections[active][0], 'index.html'), path);
+    const crumb = html.match(/<nav class="wrap breadcrumbs"[^>]*>(.*?)<\/nav>/s)?.[1];
+    assert.ok(crumb?.includes('aria-current="page"'), path);
+    for (const ancestor of hierarchy[key]) assert.ok([...crumb.matchAll(/href="([^"]+)"/g)].some(([, href]) => resolve(dirname(path), href) === resolve(dist, language, content[language].sections[ancestor][0], 'index.html')), path);
+  } else assert.doesNotMatch(nav, /aria-current=/);
+  assert.match(html, /class="footer-nav"/);
   alternates++;
 }
 assert.equal(alternates, pages.size - 1);
-for (const [locale, routes] of Object.entries({ es: ['kleis','cockroach','houndog','diario','hoja-de-ruta'], en: ['kleis','cockroach','houndog','development','roadmap'] })) {
+for (const [locale, routes] of Object.entries({ es: ['kleis','cockroach','houndog','diario','hoja-de-ruta','biblioteca','desarrollo','nosotros'], en: ['kleis','cockroach','houndog','development','roadmap','library','development-hub','about'] })) {
   for (const route of routes) assert.ok(pages.has(resolve(dist, locale, route, 'index.html')), `${locale}/${route}`);
   const home = pages.get(resolve(dist, locale, 'index.html'));
   for (const route of routes) assert.ok(home.includes(`href="${route}/index.html"`), `${locale} home: ${route}`);
+  for (const key of ['kleis', 'cockroach', 'houndog']) {
+    const project = pages.get(resolve(dist, locale, key, 'index.html'));
+    assert.match(project, /class="project-state"/);
+    assert.match(project, /id="how-it-works"/);
+    assert.match(project, /class="project-related"/);
+  }
+  const about = pages.get(resolve(dist, locale, content[locale].sections.about[0], 'index.html'));
+  assert.match(about, /id="systems"/);
+  assert.match(about, /Autarké Systems/);
 }
 
 if (indexable) {
@@ -134,11 +170,16 @@ for (const [, block] of colorSchemes) {
   const palette = Object.fromEntries([...block.matchAll(/--([\w-]+): #([0-9a-f]{3,6})/g)].map(([, key, hex]) => [
     key, luminance(hex.length === 3 ? [...hex].map((c) => c.repeat(2)).join('') : hex),
   ]));
-  for (const [fg, bg] of [['fg', 'bg'], ['fg', 'surface'], ['fg', 'soft'], ['muted', 'bg'], ['muted', 'surface'], ['muted', 'soft'], ['accent', 'bg'], ['accent', 'surface'], ['accent', 'button-text'], ['amber', 'notice']]) {
+  for (const [fg, bg] of [['fg', 'bg'], ['fg', 'surface'], ['fg', 'paper'], ['fg', 'soft'], ['muted', 'bg'], ['muted', 'surface'], ['muted', 'paper'], ['muted', 'soft'], ['accent', 'bg'], ['accent', 'surface'], ['accent', 'paper'], ['accent', 'soft'], ['accent', 'button-text'], ['amber', 'notice'], ['amber', 'surface'], ['amber', 'paper'], ['amber', 'soft']]) {
     const pair = [palette[fg], palette[bg]];
     const contrast = (Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05);
     assert.ok(contrast >= 4.5, `${fg}/${bg} ${contrast.toFixed(2)}`);
   }
+}
+const lightPalette = Object.fromEntries([...colorSchemes[0][1].matchAll(/--([\w-]+): #([0-9a-f]{6})/g)].map(([, key, hex]) => [key, luminance(hex)]));
+for (const fg of ['hero-fg', 'hero-muted']) {
+  const pair = [lightPalette[fg], lightPalette['hero-bg']];
+  assert.ok((Math.max(...pair) + .05) / (Math.min(...pair) + .05) >= 4.5, `${fg}/hero-bg`);
 }
 const knowledgeSources = {};
 for (const locale of ['es', 'en']) {
@@ -254,4 +295,4 @@ for (const locale of ['es', 'en']) {
   assert.equal(digest, `${createHash('sha256').update(zip).digest('hex')}  ${archive}\n`);
 }
 assert.deepEqual(protocol.es, protocol.en);
-console.log(`${pages.size} HTML pages, ${references} local references, ${alternates} reciprocal language links and 20 text contrast pairs passed.`);
+console.log(`${pages.size} HTML pages, ${references} local references, ${alternates} reciprocal language links, 36 text contrast pairs and four-section navigation passed.`);

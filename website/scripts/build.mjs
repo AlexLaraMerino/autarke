@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { content } from '../src/content.mjs';
+import { primarySections, projectKeys, hierarchy, ui } from '../src/navigation.mjs';
 import MarkdownIt from 'markdown-it';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -13,8 +14,6 @@ const robots = indexable ? 'index, follow' : 'noindex, nofollow';
 const publicUrl = (file) => 'https://autarkeproject.org/' + (file === 'index.html' ? '' : file);
 const htmlPages = new Set();
 const languages = { es: 'Español', en: 'English' };
-const mainSections = ['manifesto', 'applications', 'sovereignty', 'knowledge', 'protocol', 'donations'];
-const projectKeys = ['kleis', 'cockroach', 'houndog'];
 const markdown = new MarkdownIt({ html: false });
 const protocolRoutes = {
   es: { overview: 'descripcion', architecture: 'arquitectura', specification: 'especificaciones',
@@ -43,22 +42,42 @@ function link(from, to) {
   return relative(dirname(from), to) || 'index.html';
 }
 
+const sectionTitle = (locale, key) => key === 'home' ? content[locale].home : content[locale].sections[key][1];
+const sectionHref = (locale, from, key, guide) => link(from, page(locale, key, guide));
+
+function breadcrumbs(locale, current, from, title, guide) {
+  if (current === 'home') return '';
+  const ancestors = ['home', ...(hierarchy[current] ?? []), ...(guide === undefined ? [] : [current])];
+  const items = ancestors.map(key => `<li><a href="${sectionHref(locale, from, key)}">${escape(sectionTitle(locale, key))}</a></li>`);
+  items.push(`<li><span aria-current="page">${escape(guide === undefined ? sectionTitle(locale, current) : title)}</span></li>`);
+  return `<nav class="wrap breadcrumbs" aria-label="${ui[locale].breadcrumb}"><ol>${items.join('')}</ol></nav>`;
+}
+
+function groupedFooter(locale, from, wordmark) {
+  const t = content[locale];
+  const copy = ui[locale];
+  const a = (key, label = sectionTitle(locale, key)) => `<a href="${sectionHref(locale, from, key)}">${label}</a>`;
+  const group = (heading, links) => `<div class="footer-group"><h2>${heading}</h2><ul>${links.map(item => `<li>${item}</li>`).join('')}</ul></div>`;
+  return `<footer class="site-footer"><div class="wrap footer-inner">
+    <div class="footer-brand">${wordmark}<p>${t.values}</p><p><a href="mailto:alejandro.lara@almadomum.com">${copy.report}</a></p></div>
+    <nav class="footer-nav" aria-label="${copy.footer}">
+      ${group(sectionTitle(locale, 'applications'), projectKeys.map(key => a(key)))}
+      ${group(sectionTitle(locale, 'library'), ['sovereignty', 'knowledge', 'virgil'].map(key => a(key)))}
+      ${group(copy.aboutLabel, ['developmentHub', 'about', 'donations'].map(key => a(key)).concat(`<a href="${sectionHref(locale, from, 'about')}#systems">${copy.systems}</a>`))}
+    </nav>
+  </div></footer>`;
+}
+
 function render(locale, current, from, title, lead, main, guide) {
   const other = locale === 'es' ? 'en' : 'es';
   const t = content[locale];
-  const l = labels[locale];
   const sectionLink = (key) => link(from, page(locale, key));
   const wordmark = `<a class="wordmark" href="${sectionLink('home')}"><picture>
         <source media="(prefers-color-scheme: dark)" srcset="${link(from, 'assets/logo-horizontal-light.png')}">
         <img src="${link(from, 'assets/logo-horizontal-dark.png')}" alt="Autarké" width="1180" height="380">
       </picture></a>`;
-  const nav = mainSections.map((key) => `<a href="${sectionLink(key)}"${current === key ? ' aria-current="true"' : ''}>${key === 'manifesto' ? (locale === 'es' ? 'Proyecto' : 'Project') : t.sections[key][1]}</a>`).join('');
-  const quickLinks = [
-    ['virgil', undefined, 'Virgil'],
-    ['protocol', 3, locale === 'es' ? 'Seguridad' : 'Security'],
-    ['protocol', 5, locale === 'es' ? 'Riesgos' : 'Risks'],
-    ['recovery', undefined, t.sections.recovery[1]],
-  ].map(([key, sub, label]) => `<a href="${link(from, page(locale, key, sub))}">${label}</a>`).join('');
+  const area = hierarchy[current]?.[0] ?? current;
+  const nav = primarySections.map((key) => `<a href="${sectionLink(key)}"${area === key ? ` aria-current="${current === key ? 'page' : 'true'}"` : ''}>${sectionTitle(locale, key)}</a>`).join('');
   const altUrl = link(from, page(other, current, guide));
   const alternate = indexable ? publicUrl(page(other, current, guide)) : altUrl;
   const seo = indexable ? `\n  <link rel="canonical" href="${publicUrl(from)}">\n  <link rel="alternate" hreflang="${locale}" href="${publicUrl(from)}">${current === 'home' ? `\n  <link rel="alternate" hreflang="x-default" href="${publicUrl('index.html')}">` : ''}` : '';
@@ -87,61 +106,80 @@ function render(locale, current, from, title, lead, main, guide) {
       </div>
     </div>
   </header>
-  <nav class="wrap quick-links" aria-label="${locale === 'es' ? 'Accesos directos' : 'Quick links'}">${quickLinks}</nav>
-  <aside class="notice"><div class="wrap"><span aria-hidden="true">●</span> ${t.warning}</div></aside>
+  <aside class="notice"><div class="wrap">${t.warning}</div></aside>
+  ${breadcrumbs(locale, current, from, title, guide)}
   <main id="main" tabindex="-1">${['protocol', 'knowledge', 'virgil', 'recovery'].includes(current) ? `<p class="wrap historic-note">${locale === 'es' ? 'Documentación de referencia histórica de Kleis (M0–M5). Para el estado actual:' : 'Historical Kleis reference documentation (M0–M5). For current status:'} <a href="${sectionLink('kleis')}">Kleis</a>.</p>` : ''}${main}</main>
-  <footer>
-    <div class="wrap footer-inner">
-      <div>${wordmark}<p>${t.values}</p><p><a href="mailto:alejandro.lara@almadomum.com">${locale === 'es' ? 'Comunicar una vulnerabilidad en privado' : 'Report a vulnerability privately'}</a></p></div>
-      <nav aria-label="${l.footer}">${Object.keys(t.sections).map((key) => `<a href="${sectionLink(key)}">${t.sections[key][1]}</a>`).join('')}</nav>
-    </div>
-  </footer>
+  ${groupedFooter(locale, from, wordmark)}
 </body>
 </html>
 `;
 }
 
+function projectGrid(locale, from) {
+  const copy = ui[locale];
+  return `<div class="project-grid">${projectKeys.map(key => {
+    const project = copy.projects[key];
+    return `<article class="project-teaser project-${key}"><a class="project-link" href="${sectionHref(locale, from, key)}"><p class="project-field">${project.field}</p><h3>${sectionTitle(locale, key)} <span aria-hidden="true">↗</span></h3><p class="project-summary">${project.summary}</p><div class="project-meta"><p>${project.status}</p><p class="project-caution">${project.caution}</p></div></a></article>`;
+  }).join('')}</div>`;
+}
+
+function resourceRows(locale, from, items) {
+  return `<ul class="resource-rows">${items.map(([key, description = '', guide, customTitle]) => `<li><a href="${sectionHref(locale, from, key, guide)}"><span><strong>${customTitle ?? sectionTitle(locale, key)}</strong>${description ? `<span class="resource-description">${description}</span>` : ''}</span><span class="resource-arrow" aria-hidden="true">↗</span></a></li>`).join('')}</ul>`;
+}
+
 function home(locale, from) {
   const t = content[locale];
-  const l = labels[locale];
-  return `<section class="wrap hero">
-    <div class="hero-copy">
-      <p class="eyebrow">${t.philosophy}</p>
-      <h1>${t.tagline.map((line) => `<span>${line}</span>`).join('')}</h1>
-      <p class="lead">${t.intro}</p>
-      <div class="actions">
-        <a class="button" href="${link(from, page(locale, 'applications'))}">${t.sections.applications[1]} <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="${link(from, page(locale, 'sovereignty'))}">${locale === 'es' ? 'Explorar la biblioteca' : 'Explore the library'}</a>
-      </div>
+  const copy = ui[locale];
+  return `<section class="hero-shell"><div class="wrap hero">
+    <div class="hero-copy"><p class="eyebrow">${t.philosophy}</p>
+      <h1>${t.tagline.map((phrase) => `<span>${phrase}</span>`).join(' ')}</h1>
+      <p class="hero-lead">${copy.heroLead}</p>
+      <a class="hero-button" href="${sectionHref(locale, from, 'applications')}">${copy.explore} <span aria-hidden="true">↗</span></a>
     </div>
-    <figure class="recovery-figure ecosystem-figure">
-      <figcaption>${t.diagram}</figcaption>
-      <ul>${t.diagramSteps.map(([step, explanation, key]) => `<li><a href="${link(from, page(locale, key))}"><strong>${step}</strong><span>${explanation}</span></a></li>`).join('')}</ul>
-    </figure>
-  </section>
-  <section class="approach"><div class="wrap">
-    <h2>${t.approach}</h2>
-    <div class="cards">${t.approachCards.map(([title, body]) => `<article><h3>${title}</h3><p>${body}</p></article>`).join('')}</div>
+    <div class="hero-emblem"><img src="${link(from, 'assets/pixel-48.png')}" width="384" height="248" alt="${locale === 'es' ? 'Centauro de Autarké en pixel art' : 'Autarké centaur in pixel art'}"></div>
   </div></section>
-  <section class="wrap progress">
-    <h2>${t.progress}</h2><p>${t.progressText}</p>
-    <a class="text-link" href="${link(from, page(locale, 'applications'))}">${l.next} <span aria-hidden="true">↗</span></a> · <a class="text-link" href="${link(from, page(locale, 'development'))}">${t.sections.development[1]}</a> · <a class="text-link" href="${link(from, page(locale, 'roadmap'))}">${t.sections.roadmap[1]}</a>
-  </section>`;
+  <section class="wrap home-section" aria-labelledby="ecosystem"><div class="section-heading"><h2 id="ecosystem">${copy.ecosystem}</h2><a class="text-link" href="${sectionHref(locale, from, 'applications')}">${copy.allProjects} <span aria-hidden="true">↗</span></a></div>
+    ${projectGrid(locale, from)}
+  </section>
+  <section class="home-resources"><div class="wrap home-resource-grid">
+    <article><h2>${copy.libraryTitle}</h2><p>${copy.libraryIntro}</p>${resourceRows(locale, from, Object.keys(copy.libraryItems).map(key => [key, copy.libraryItems[key]]))}<p><a class="text-link" href="${sectionHref(locale, from, 'library')}">${copy.libraryAccess} <span aria-hidden="true">↗</span></a></p></article>
+    <article><h2>${copy.latest}</h2><p class="journal-date">${t.sections.development[3][0][0]}</p><p>${t.sections.development[3][0][1]}</p>${resourceRows(locale, from, [['development', '', undefined, copy.readJournal], ['roadmap', '', undefined, copy.seeRoadmap]])}<p><a class="text-link" href="${sectionHref(locale, from, 'developmentHub')}">${copy.developmentAccess} <span aria-hidden="true">↗</span></a></p></article>
+  </div></section>`;
+}
+
+function hub(locale, key, from) {
+  const t = content[locale];
+  const copy = ui[locale];
+  const [, title, lead] = t.sections[key];
+  const heading = `<div class="hub-heading"><h1>${title}</h1><p class="lead">${lead}</p></div>`;
+  if (key === 'applications') return `<div class="wrap hub">${heading}<h2>${copy.ecosystem}</h2>${projectGrid(locale, from)}<p class="scope-note">${copy.experimental}</p><div class="related-section"><h2>${copy.related}</h2>${resourceRows(locale, from, [['developmentHub', copy.developmentIntro], ['library', copy.libraryIntro]])}</div></div>`;
+  if (key === 'library') return `<div class="wrap hub">${heading}${resourceRows(locale, from, Object.keys(copy.libraryItems).map(id => [id, copy.libraryItems[id]]))}</div>`;
+  if (key === 'developmentHub') return `<div class="wrap hub">${heading}<div class="hub-columns"><section><h2>${copy.latest}</h2>${resourceRows(locale, from, ['development', 'roadmap'].map(id => [id, copy.developmentItems[id]]))}<p><a class="text-link" href="https://github.com/autarke-project">${copy.repository} <span aria-hidden="true">↗</span></a></p><p class="scope-note">${copy.repositoryNote}</p></section><section><h2>${copy.technical}</h2>${resourceRows(locale, from, [['protocol', copy.developmentItems.protocol], ['protocol', '', 'security', copy.security], ['protocol', '', 'risks', copy.risks], ['protocol', '', 'verification', copy.verification], ['recovery', copy.developmentItems.recovery]])}</section></div></div>`;
+  return `<div class="wrap hub about-hub">${heading}<div class="about-intro"><p class="lead">${t.intro}</p><img class="pixel-centaur" src="${link(from, 'assets/pixel-48.png')}" width="384" height="248" alt="${locale === 'es' ? 'Centauro de Autarké en pixel art' : 'Autarké centaur in pixel art'}"></div><section><h2>${copy.principles}</h2><div class="principles-grid">${t.approachCards.map(([title, body]) => `<article><h3>${title}</h3><p>${body}</p></article>`).join('')}</div>${resourceRows(locale, from, [['manifesto', copy.aboutItems.manifesto], ['donations', copy.aboutItems.donations]])}</section><section class="contact-section"><h2>${copy.contact}</h2><ul class="contact-list"><li><a href="mailto:contact@autarkeproject.org">${copy.generalContact}</a></li><li><a href="mailto:alejandro.lara@almadomum.com">${copy.report}</a></li></ul></section><section id="systems" class="studio-note"><h2>${copy.systems}</h2><p>${copy.systemsLead}</p></section></div>`;
+}
+
+function projectPage(locale, key, from) {
+  const t = content[locale];
+  const copy = ui[locale];
+  const [, title, lead, entries] = t.sections[key];
+  const project = copy.projects[key];
+  const related = key === 'kleis' ? [['protocol', copy.developmentItems.protocol], ['recovery', copy.developmentItems.recovery], ['knowledge', copy.libraryItems.knowledge], ['knowledge', '', 'FEATURE_STATUS.md', locale === 'es' ? 'Registro histórico de funcionalidades' : 'Historical feature register'], ['development', copy.developmentItems.development]] : [['development', copy.developmentItems.development], ['roadmap', copy.developmentItems.roadmap], ['sovereignty', copy.libraryItems.sovereignty]];
+  const topic = ([heading, body], i) => `<section id="topic-${i + 1}" class="project-topic"><h2>${heading}</h2><p>${body}</p></section>`;
+  return `<div class="wrap project-page project-${key}"><div class="project-hero"><div><p class="project-field">${project.field}</p><h1>${title}</h1><p class="lead">${lead}</p></div><aside class="project-state"><p>${project.status}</p><strong>${project.caution}</strong></aside></div><div class="project-layout"><article class="project-body">${topic(entries[0], 0)}<section class="project-topic" id="how-it-works"><h2>${copy.how}</h2><p>${project.how}</p></section>${entries.slice(1).map((entry, i) => topic(entry, i + 1)).join('')}</article><aside class="project-related"><h2>${copy.related}</h2>${resourceRows(locale, from, related)}<a class="text-link" href="${sectionHref(locale, from, 'applications')}">${copy.allProjects} <span aria-hidden="true">↗</span></a></aside></div></div>`;
 }
 
 function section(locale, key, from) {
+  if (primarySections.includes(key)) return hub(locale, key, from);
+  if (projectKeys.includes(key)) return projectPage(locale, key, from);
   const [, title, lead, entries] = content[locale].sections[key];
   const topics = entries.map(([heading, body], i) => `<section id="topic-${i + 1}"><h2>${heading}</h2>${
     Array.isArray(body) ? '<ul>' + body.map((item) => `<li>${item}</li>`).join('') + '</ul>' : `<p>${body}</p>`
   }</section>`).join('');
   const centaur = key === 'manifesto' ? `<img class="pixel-centaur" src="${link(from, 'assets/pixel-48.png')}" alt="${locale === 'es' ? 'Centauro de Autarké en pixel art' : 'Autarké centaur in pixel art'}" width="384" height="248">` : '';
-  const guide = { applications: 'FEATURE_STATUS.md', recovery: 'RECOVERY_GUIDE.md' }[key];
-  const help = guide ? `<p><a href="${link(from, page(locale, 'knowledge', guide))}">${key === 'applications' ? (locale === 'es' ? 'Consultar el registro de funcionalidades' : 'Read the feature register') : (locale === 'es' ? 'Abrir la guía de recuperación' : 'Open the recovery guide')}</a></p>` : '';
-  const t = content[locale];
-  const es = locale === 'es';
-  const projectCards = key === 'applications' ? `<div class="project-list">${projectKeys.map(id => `<article><h2><a href="${link(from, page(locale, id))}">${t.sections[id][1]}</a></h2><p>${t.sections[id][2]}</p></article>`).join('')}</div><section><h2>${es ? 'Conocimiento y desarrollo' : 'Knowledge and development'}</h2><ul class="resource-list">${['knowledge','virgil','development','roadmap'].map(id => `<li><a href="${link(from, page(locale, id))}">${t.sections[id][1]}</a></li>`).join('')}</ul><p><a href="https://github.com/autarke-project">GitHub · autarke-project</a> — ${es ? 'Los repositorios de desarrollo no están abiertos al público.' : 'The development repositories are not open to the public.'}</p></section>` : '';
-  const projectNav = projectKeys.includes(key) ? `<p><a href="${link(from, page(locale, 'applications'))}">${es ? 'Todos los proyectos' : 'All projects'}</a> · <a href="${link(from, page(locale, 'roadmap'))}">${t.sections.roadmap[1]}</a></p>` : '';
-  return `<div class="wrap article"><h1>${title}</h1><p class="lead">${lead}</p>${projectCards}${projectNav}${key !== 'applications' ? help : ''}${centaur}${topics}</div>`;
+  const help = key === 'recovery' ? resourceRows(locale, from, [['knowledge', '', 'RECOVERY_GUIDE.md', locale === 'es' ? 'Abrir la guía de recuperación' : 'Open the recovery guide']]) : '';
+  const copies = ui[locale];
+  const related = key === 'manifesto' ? [['about', ''], ['donations', copies.aboutItems.donations]] : key === 'development' ? [['roadmap', copies.developmentItems.roadmap], ['applications', '']] : key === 'roadmap' ? [['development', copies.developmentItems.development], ['applications', '']] : key === 'recovery' ? [['kleis', ''], ['protocol', copies.developmentItems.protocol]] : [];
+  return `<article class="wrap article"><h1>${title}</h1><p class="lead">${lead}</p>${centaur}${topics}${help}${related.length ? `<section class="related-section"><h2>${copies.related}</h2>${resourceRows(locale, from, related)}</section>` : ''}</article>`;
 }
 
 function renderMarkdown(body, locale, markdownLink) {
@@ -455,7 +493,7 @@ for (const name of ['favicon.png', 'logo-horizontal-dark.png', 'logo-horizontal-
   await emit(`assets/${name}`, await readFile(join(root, 'brand/proposals', name)));
 }
 const rootSeo = indexable ? `<link rel="canonical" href="${publicUrl('index.html')}"><link rel="alternate" hreflang="es" href="${publicUrl('es/index.html')}"><link rel="alternate" hreflang="en" href="${publicUrl('en/index.html')}"><link rel="alternate" hreflang="x-default" href="${publicUrl('index.html')}">` : '';
-await emit('index.html', `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="${robots}">${rootSeo}<title>Autarké</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="assets/site.css"><main class="wrap article"><h1>Autarké</h1><ul class="resource-list"><li><a href="es/index.html">Español</a></li><li><a href="en/index.html" lang="en">English</a></li></ul></main></html>\n`);
+await emit('index.html', `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="${robots}">${rootSeo}<title>Autarké</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="assets/site.css"></head><body><main class="language-landing"><div class="language-choice"><picture class="wordmark"><source media="(prefers-color-scheme: dark)" srcset="assets/logo-horizontal-light.png"><img src="assets/logo-horizontal-dark.png" width="1180" height="380" alt="Autarké"></picture><h1>Elige tu idioma</h1><p lang="en">Choose your language</p><div class="language-options"><a href="es/index.html">Español</a><a href="en/index.html" lang="en">English</a></div></div></main></body></html>\n`);
 
 for (const locale of Object.keys(languages)) {
   const t = content[locale];
