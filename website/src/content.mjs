@@ -75,6 +75,9 @@ export const content = {
         ['Autenticidad y conservación offline', 'Usa herramientas compatibles autorizadas y ejecútalas localmente. Cuando estén disponibles, verifica firmas y checksums mediante una fuente de confianza. Un checksum ayuda a detectar cambios. Conserva offline tanto las herramientas como las instrucciones de verificación.'],
       ]],
       donations: ['donaciones', 'Donaciones', 'Financiación voluntaria exclusivamente en Bitcoin.', []],
+      library: ['biblioteca', 'Biblioteca', 'Aprende, consulta y utiliza nuestros recursos de conocimiento.', []],
+      developmentHub: ['desarrollo', 'Desarrollo', 'El estado del ecosistema, sus próximos pasos y la documentación técnica.', []],
+      about: ['nosotros', 'Nosotros', 'Una filosofía común: independencia, transparencia y responsabilidad.', []],
     },
   },
   en: {
@@ -153,6 +156,9 @@ export const content = {
         ['Authenticity and offline preservation', 'Use authorized compatible tools and run them locally. When available, verify signatures and checksums through a trusted source. A checksum helps detect changes. Keep tools and verification instructions offline.'],
       ]],
       donations: ['donations', 'Donations', 'Voluntary Bitcoin funding only.', []],
+      library: ['library', 'Library', 'Learn, explore and use our knowledge resources.', []],
+      developmentHub: ['development-hub', 'Development', 'The state of the ecosystem, its next steps and technical documentation.', []],
+      about: ['about', 'About', 'A shared philosophy: independence, transparency and responsibility.', []],
     },
   },
 };

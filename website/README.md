@@ -1,6 +1,13 @@
-# Autarké Web · revisión 2.0
+# Autarké Web · revisión 3.0
 
 Web estática bilingüe de `autarkeproject.org`. La revisión 2.0 presenta Autarké como ecosistema y conserva la identidad visual, las rutas previas y las descargas de W0–W4. Las páginas de Kleis, Cockroach, HounDog, diario y hoja de ruta separan el estado actual de la referencia técnica histórica. Las aplicaciones siguen siendo experimentales.
+
+## Organización 3.0
+
+- Cuatro entradas principales: Proyectos, Biblioteca, Desarrollo y Nosotros, con navegación contextual y migas de pan.
+- La portada presenta los tres proyectos del ecosistema; las fichas separan propósito, funcionamiento, estado y recursos.
+- Se mantienen las rutas, anclajes, descargas y contenido técnico de 2.0, así como la identidad visual y las dos versiones lingüísticas.
+- Autarké Systems se menciona como estudio independiente en preparación, separado de las donaciones y del proyecto libre. No enlaza a una oferta comercial ni publica su web.
 
 ## Compilación y vista local
 
