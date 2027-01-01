@@ -134,9 +134,15 @@ for (const [locale, routes] of Object.entries({ es: ['kleis','cockroach','houndo
   for (const route of routes) assert.ok(pages.has(resolve(dist, locale, route, 'index.html')), `${locale}/${route}`);
   const home = pages.get(resolve(dist, locale, 'index.html'));
   for (const route of routes) assert.ok(home.includes(`href="${route}/index.html"`), `${locale} home: ${route}`);
+  const projects = pages.get(resolve(dist, locale, content[locale].sections.applications[0], 'index.html'));
   for (const key of ['kleis', 'cockroach', 'houndog']) {
+    const original = await readFile(new URL(`../brand/projects/${key}.svg`, import.meta.url));
+    assert.deepEqual(await readFile(resolve(dist, 'assets/projects', `${key}.svg`)), original, key);
+    assert.ok(home.includes(`class="project-icon project-icon-card" src="../assets/projects/${key}.svg" alt=""`), key);
+    assert.ok(projects.includes(`class="project-icon project-icon-card" src="../../assets/projects/${key}.svg" alt=""`), key);
     const project = pages.get(resolve(dist, locale, key, 'index.html'));
     assert.match(project, /class="project-state"/);
+    assert.ok(project.includes(`class="project-icon project-icon-detail" src="../../assets/projects/${key}.svg" alt=""`), key);
     assert.match(project, /id="how-it-works"/);
     assert.match(project, /class="project-related"/);
   }

@@ -7,6 +7,7 @@ Web estática bilingüe de `autarkeproject.org`. La revisión 2.0 presenta Autar
 - Cuatro entradas principales: Proyectos, Biblioteca, Desarrollo y Nosotros, con navegación contextual y migas de pan.
 - La portada presenta los tres proyectos del ecosistema; las fichas separan propósito, funcionamiento, estado y recursos.
 - Se mantienen las rutas, anclajes, descargas y contenido técnico de 2.0, así como la identidad visual y las dos versiones lingüísticas.
+- Los iconos de Kleis, Cockroach y HounDog proceden de los SVG cuadrados aprobados por el propietario; los tres se conservan sin modificación en `brand/projects/` y se sirven localmente en la portada, el índice de proyectos y sus fichas. Los nombres de archivo web están normalizados.
 - Autarké Systems se menciona como estudio independiente en preparación, separado de las donaciones y del proyecto libre. No enlaza a una oferta comercial ni publica su web.
 
 ## Compilación y vista local
