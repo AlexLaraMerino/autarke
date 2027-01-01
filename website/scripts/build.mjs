@@ -115,11 +115,16 @@ function render(locale, current, from, title, lead, main, guide) {
 `;
 }
 
+// Official project artwork is copied unchanged from the owner-approved assets.
+function projectIcon(key, from, size) {
+  return `<img class="project-icon project-icon-${size}" src="${link(from, `assets/projects/${key}.svg`)}" alt="" width="${size === 'detail' ? 104 : 60}" height="${size === 'detail' ? 104 : 60}">`;
+}
+
 function projectGrid(locale, from) {
   const copy = ui[locale];
   return `<div class="project-grid">${projectKeys.map(key => {
     const project = copy.projects[key];
-    return `<article class="project-teaser project-${key}"><a class="project-link" href="${sectionHref(locale, from, key)}"><p class="project-field">${project.field}</p><h3>${sectionTitle(locale, key)} <span aria-hidden="true">↗</span></h3><p class="project-summary">${project.summary}</p><div class="project-meta"><p>${project.status}</p><p class="project-caution">${project.caution}</p></div></a></article>`;
+    return `<article class="project-teaser project-${key}"><a class="project-link" href="${sectionHref(locale, from, key)}"><div class="project-card-identity">${projectIcon(key, from, 'card')}<p class="project-field">${project.field}</p></div><h3>${sectionTitle(locale, key)} <span aria-hidden="true">↗</span></h3><p class="project-summary">${project.summary}</p><div class="project-meta"><p>${project.status}</p><p class="project-caution">${project.caution}</p></div></a></article>`;
   }).join('')}</div>`;
 }
 
@@ -165,7 +170,7 @@ function projectPage(locale, key, from) {
   const project = copy.projects[key];
   const related = key === 'kleis' ? [['protocol', copy.developmentItems.protocol], ['recovery', copy.developmentItems.recovery], ['knowledge', copy.libraryItems.knowledge], ['knowledge', '', 'FEATURE_STATUS.md', locale === 'es' ? 'Registro histórico de funcionalidades' : 'Historical feature register'], ['development', copy.developmentItems.development]] : [['development', copy.developmentItems.development], ['roadmap', copy.developmentItems.roadmap], ['sovereignty', copy.libraryItems.sovereignty]];
   const topic = ([heading, body], i) => `<section id="topic-${i + 1}" class="project-topic"><h2>${heading}</h2><p>${body}</p></section>`;
-  return `<div class="wrap project-page project-${key}"><div class="project-hero"><div><p class="project-field">${project.field}</p><h1>${title}</h1><p class="lead">${lead}</p></div><aside class="project-state"><p>${project.status}</p><strong>${project.caution}</strong></aside></div><div class="project-layout"><article class="project-body">${topic(entries[0], 0)}<section class="project-topic" id="how-it-works"><h2>${copy.how}</h2><p>${project.how}</p></section>${entries.slice(1).map((entry, i) => topic(entry, i + 1)).join('')}</article><aside class="project-related"><h2>${copy.related}</h2>${resourceRows(locale, from, related)}<a class="text-link" href="${sectionHref(locale, from, 'applications')}">${copy.allProjects} <span aria-hidden="true">↗</span></a></aside></div></div>`;
+  return `<div class="wrap project-page project-${key}"><div class="project-hero"><div><div class="project-heading">${projectIcon(key, from, 'detail')}<div><p class="project-field">${project.field}</p><h1>${title}</h1></div></div><p class="lead">${lead}</p></div><aside class="project-state"><p>${project.status}</p><strong>${project.caution}</strong></aside></div><div class="project-layout"><article class="project-body">${topic(entries[0], 0)}<section class="project-topic" id="how-it-works"><h2>${copy.how}</h2><p>${project.how}</p></section>${entries.slice(1).map((entry, i) => topic(entry, i + 1)).join('')}</article><aside class="project-related"><h2>${copy.related}</h2>${resourceRows(locale, from, related)}<a class="text-link" href="${sectionHref(locale, from, 'applications')}">${copy.allProjects} <span aria-hidden="true">↗</span></a></aside></div></div>`;
 }
 
 function section(locale, key, from) {
@@ -491,6 +496,9 @@ await rm(dist, { recursive: true, force: true });
 await emit('assets/site.css', await readFile(join(root, 'src/site.css')));
 for (const name of ['favicon.png', 'logo-horizontal-dark.png', 'logo-horizontal-light.png', 'pixel-48.png']) {
   await emit(`assets/${name}`, await readFile(join(root, 'brand/proposals', name)));
+}
+for (const key of projectKeys) {
+  await emit(`assets/projects/${key}.svg`, await readFile(join(root, 'brand/projects', `${key}.svg`)));
 }
 const rootSeo = indexable ? `<link rel="canonical" href="${publicUrl('index.html')}"><link rel="alternate" hreflang="es" href="${publicUrl('es/index.html')}"><link rel="alternate" hreflang="en" href="${publicUrl('en/index.html')}"><link rel="alternate" hreflang="x-default" href="${publicUrl('index.html')}">` : '';
 await emit('index.html', `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="${robots}">${rootSeo}<title>Autarké</title><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="assets/site.css"></head><body><main class="language-landing"><div class="language-choice"><picture class="wordmark"><source media="(prefers-color-scheme: dark)" srcset="assets/logo-horizontal-light.png"><img src="assets/logo-horizontal-dark.png" width="1180" height="380" alt="Autarké"></picture><h1>Elige tu idioma</h1><p lang="en">Choose your language</p><div class="language-options"><a href="es/index.html">Español</a><a href="en/index.html" lang="en">English</a></div></div></main></body></html>\n`);
