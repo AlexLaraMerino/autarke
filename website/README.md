@@ -12,7 +12,7 @@ Web estática bilingüe de `autarkeproject.org`. La revisión 2.0 presenta Autar
 
 ## Compilación y vista local
 
-Desde `website/`, usa Node.js 20 o posterior. Markdown-it se instala con el lockfile y solo se usa al compilar. El HTML generado usa CSS local, tipografías del sistema y cero JavaScript de cliente.
+Desde `website/`, usa Node.js **22.x** (la misma versión mayor fijada en `package.json` y Vercel). Si utilizas nvm, ejecuta `nvm use` con el archivo `.nvmrc`; Vercel seguirá aplicando las actualizaciones de mantenimiento de Node 22. Markdown-it se instala con el lockfile y solo se usa al compilar. El HTML generado usa CSS local, tipografías del sistema y cero JavaScript de cliente.
 
 ```sh
 npm ci
